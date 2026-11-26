@@ -1,6 +1,5 @@
-import { getLocale, tFormat, t } from './i18n'
+import { tFormat, t } from './i18n'
 
-import MailTranslation from './MailTranslation'
 import { translateText } from './languageSession'
 
 import {
@@ -11,7 +10,6 @@ import {
   useState,
   type DragEvent,
   type FormEvent,
-  type ReactNode,
 } from 'react'
 import {
   onAuthStateChanged,
@@ -62,12 +60,9 @@ import {
   rememberOwner,
   saveCachedInbox,
 } from './inboxCache'
-import { AttachmentList } from './AttachmentList'
 import { SentView } from './SentView'
 import { mailboxLabel } from './mailboxesApi'
 import { MoveToFolderSheet } from './MoveToFolderSheet'
-import { MailActions } from './MailActions'
-import { MailBody } from './MailBody'
 import {
   Toast,
   ToastAction,
@@ -85,7 +80,8 @@ import NotificationSettings from './NotificationSettings'
 import { showForegroundNotifications } from './push'
 import AccountingView from './AccountingView'
 import CalendarView, { type CalendarDraft } from './CalendarView'
-import MailAppointments from './MailAppointment'
+import { MailReader, MailRow } from './MailReader'
+import { INBOX_TABS, INBOX_TAB_LABELS, inboxTabOf, type InboxTab } from './inboxTabs'
 import { watchEvents, type CalendarEvent } from './calendar'
 import UserSettings from './UserSettings'
 import { whoAmI } from './usersApi'
@@ -104,7 +100,7 @@ function AppLogoMark({ className }: { className?: string }) {
       src="/favicon.svg"
       alt=""
       width={48}
-      height={46}
+      height={48}
       decoding="async"
       className={['app-logo', className].filter(Boolean).join(' ')}
     />
@@ -119,6 +115,14 @@ function sortKey(r: EmailRow): number {
   if (typeof r.ingestedAt === 'number') return r.ingestedAt
   const t = Date.parse(r.receivedAt)
   return Number.isFinite(t) ? t : 0
+}
+
+/** Bleibt gleich, solange dieselben Nachrichten in der Unterhaltung stehen. */
+function threadKey(thread: EmailThread): string {
+  return thread.membersDesc
+    .map((r) => r.id)
+    .sort()
+    .join('|')
 }
 
 /** dataTransfer-Typ + JSON-Payload für Thread-Verschieben per Drag and Drop */
@@ -191,6 +195,8 @@ export default function App() {
   const [loginError, setLoginError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [rows, setRows] = useState<EmailRow[]>([])
+  /** „Jetzt" für die Zeitangaben der Liste — neu bei jedem Datenstand. */
+  const [listNow, setListNow] = useState(() => Date.now())
   const [query, setQuery] = useState('')
   const [searchMode, setSearchMode] = useState<'keywords' | 'gemini'>(
     'keywords',
@@ -246,6 +252,12 @@ export default function App() {
   const mailHtmlPath = ownerId ? userMailHtmlPath(ownerId) : ''
 
   const [categoryFilter, setCategoryFilter] = useState<EmailCategory | null>(null)
+  const [inboxTab, setInboxTab] = useState<InboxTab>('wichtig')
+  /**
+   * Die offene Unterhaltung. Der Index bleibt dabei, damit nach „Erledigt"
+   * die nächste an derselben Stelle aufgeht statt wieder die oberste.
+   */
+  const [selection, setSelection] = useState<{ key: string; index: number } | null>(null)
   const [mailboxFilter, setMailboxFilter] = useState<string | null>(null)
   const [showMailboxSettings, setShowMailboxSettings] = useState(() => new URLSearchParams(window.location.search).get('settings') === 'mailboxes')
   const [showUserSettings, setShowUserSettings] = useState(false)
@@ -360,6 +372,7 @@ export default function App() {
       (snap) => {
         live = true
         setRtdbListenError(null)
+        setListNow(Date.now())
         const list = parseEmailsTree(snap.val(), attachmentsPath)
         list.sort((a, b) => sortKey(b) - sortKey(a))
         setRows(list)
@@ -478,23 +491,38 @@ export default function App() {
     return installAgentApi(api)
   }, [openNewCompose, showCalendar])
 
-  /** „n“ öffnet eine neue Mail — außerhalb von Eingabefeldern. */
+  /**
+   * Tastenkürzel außerhalb von Eingabefeldern: n neue Mail, j/k nächste und
+   * vorige Unterhaltung, e erledigt, r antworten, Esc zurück zur Liste.
+   * Der Handler liest die Aktionen über eine Ref, damit er nicht bei jeder
+   * neuen Mail ab- und wieder angemeldet wird.
+   */
+  const keyActionsRef = useRef<Partial<Record<string, () => void>>>({})
+
   useEffect(() => {
     if (user === null) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'n' || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       const el = document.activeElement
       const tag = el?.tagName.toLowerCase()
       if (
         tag === 'input' ||
         tag === 'textarea' ||
         tag === 'select' ||
-        (el instanceof HTMLElement && el.isContentEditable)
+        (el instanceof HTMLElement && el.isContentEditable) ||
+        document.querySelector('[aria-modal="true"]') !== null
       ) {
         return
       }
+      if (e.key === 'n') {
+        e.preventDefault()
+        setCompose((current) => current ?? { mode: 'new', prefill: {} })
+        return
+      }
+      const action = keyActionsRef.current[e.key]
+      if (action === undefined) return
       e.preventDefault()
-      setCompose((current) => current ?? { mode: 'new', prefill: {} })
+      action()
     }
     globalThis.window.addEventListener('keydown', onKey)
     return () => globalThis.window.removeEventListener('keydown', onKey)
@@ -576,7 +604,7 @@ export default function App() {
     return fid ? fid : null
   }
 
-  const browsedThreads = useMemo(() => {
+  const folderThreads = useMemo(() => {
     if (isSearchActive) return displayThreads
     return displayThreads.filter((thread) => {
       const fid = threadHeadFolderId(thread)
@@ -585,21 +613,75 @@ export default function App() {
     })
   }, [displayThreads, selectedFolderId, isSearchActive])
 
-  // Antworten und Weiterleiten stehen unter ihrer Mail, wenn die gerade in der
-  // Liste steht; sonst (z.B. aus „Gesendet") als Fenster.
+  // Die Reiter teilen nur den Posteingang selbst. Eine Suche geht über alles,
+  // und in einem Ordner liegt ohnehin schon Zusammengehöriges.
+  const showInboxTabs = !isSearchActive && selectedFolderId === null
+
+  const inboxTabCounts = useMemo(() => {
+    const counts: Record<InboxTab, number> = { wichtig: 0, rechnungen: 0, rest: 0 }
+    for (const th of folderThreads) counts[inboxTabOf(th.membersDesc[0].categoryId)]++
+    return counts
+  }, [folderThreads])
+
+  const browsedThreads = useMemo(
+    () =>
+      showInboxTabs
+        ? folderThreads.filter((th) => inboxTabOf(th.membersDesc[0].categoryId) === inboxTab)
+        : folderThreads,
+    [folderThreads, showInboxTabs, inboxTab],
+  )
+
+  const selectedIndex = (() => {
+    if (browsedThreads.length === 0) return -1
+    if (selection !== null) {
+      const found = browsedThreads.findIndex((th) => threadKey(th) === selection.key)
+      if (found !== -1) return found
+      // Die offene ist verschwunden (abgelegt, verschoben): die nächste an
+      // derselben Stelle. Auf dem Handy auch — wie beim Wischen durch einen Stapel.
+      return Math.min(selection.index, browsedThreads.length - 1)
+    }
+    // Am Schirm ist die Leseansicht immer da, also steht dort die oberste.
+    // Auf dem Handy bleibt die Liste stehen, bis jemand antippt.
+    return isCompactLayout ? -1 : 0
+  })()
+  const selectedThread = selectedIndex === -1 ? null : browsedThreads[selectedIndex]
+
+  function openThread(index: number) {
+    const thread = browsedThreads[index]
+    if (thread === undefined) return
+    setSelection({ key: threadKey(thread), index })
+    if (thread.membersDesc[0].userRead !== true) void markThreadRead(thread)
+    document
+      .querySelector(`[data-thread-key="${CSS.escape(threadKey(thread))}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
+  }
+
+  function pickInboxTab(tab: InboxTab) {
+    setInboxTab(tab)
+    setSelection(null)
+  }
+
+  keyActionsRef.current =
+    view === 'inbox' && !showSent && compose === null
+      ? {
+          j: () => openThread(Math.min(selectedIndex + 1, browsedThreads.length - 1)),
+          k: () => openThread(Math.max(selectedIndex - 1, 0)),
+          e: () => selectedThread && void fileThread(selectedThread),
+          r: () => selectedThread && setCompose({ mode: 'reply', row: selectedThread.membersDesc[0] }),
+          Escape: () => isCompactLayout && setSelection(null),
+        }
+      : {}
+
+  // Antworten und Weiterleiten stehen unter ihrer Mail, wenn die gerade offen
+  // ist; sonst (z.B. aus „Gesendet") als Fenster.
   const inlineComposeRowId =
     compose !== null &&
     compose.mode !== 'new' &&
     view === 'inbox' &&
     !showSent &&
-    browsedThreads.some((th) => th.membersAsc.some((r) => r.id === compose.row.id))
+    selectedThread?.membersAsc.some((r) => r.id === compose.row.id)
       ? compose.row.id
       : null
-
-  const browsedTotalMessages = useMemo(
-    () => browsedThreads.reduce((n, t) => n + t.membersAsc.length, 0),
-    [browsedThreads],
-  )
 
   const folderTree = useMemo(() => buildFolderTree(folders), [folders])
 
@@ -730,11 +812,7 @@ export default function App() {
   ): Promise<boolean> {
     if (!user) return false
     setFolderActionError(null)
-    const liKey = thread.membersDesc
-      .map((r) => r.id)
-      .sort()
-      .join('|')
-    setMoveBusyKey(liKey)
+    setMoveBusyKey(threadKey(thread))
     const db = getFirebaseDb()
     const updates: Record<string, unknown> = {}
     for (const r of thread.membersAsc) {
@@ -1312,31 +1390,33 @@ export default function App() {
         />
       ) : (
       <>
+      <div className={`inbox-split${selectedThread ? ' inbox-split--reading' : ''}`}>
+      <div className="inbox-list-col">
       <section className="toolbar">
-        <div
-          className="mode-switch segmented"
-          role="group"
-          aria-label={t("Suchmodus")}
-        >
-          <button
-            type="button"
-            className={searchMode === 'keywords' ? 'active' : ''}
-            onClick={setModeKeywords}
-          >{t("Stichworte")}</button>
-          <button
-            type="button"
-            className={searchMode === 'gemini' ? 'active' : ''}
-            onClick={setModeGemini}
-          >{t("KI")}</button>
-        </div>
         <div className="search-row">
+          <div
+            className="mode-switch segmented"
+            role="group"
+            aria-label={t("Suchmodus")}
+          >
+            <button
+              type="button"
+              className={searchMode === 'keywords' ? 'active' : ''}
+              onClick={setModeKeywords}
+            >{t("Stichworte")}</button>
+            <button
+              type="button"
+              className={searchMode === 'gemini' ? 'active' : ''}
+              onClick={setModeGemini}
+            >{t("KI")}</button>
+          </div>
           <input
             type="search"
             className="search"
             placeholder={
               searchMode === 'keywords'
-                ? 'Stichwörter (alle müssen vorkommen)…'
-                : 'Natürliche Sprache, z. B. Angebote zur Dieseltankanlage von Mayer…'
+                ? t('Suchen …')
+                : t('Frag die KI, z. B. Angebote von Mayer …')
             }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -1364,136 +1444,148 @@ export default function App() {
           ) : null}
         </div>
 
-        <div className="category-filter-block">
-          <div
-            className="category-chips"
-            role="group"
-            aria-label={t("Nach Kategorie filtern")}
-          >
-            <button
-              type="button"
-              className={`category-chip${categoryFilter === null ? ' active' : ''}`}
-              aria-pressed={categoryFilter === null}
-              onClick={() => setCategoryFilter(null)}
-            >{t("Alle")}</button>
-            {EMAIL_CATEGORIES.filter(
-              (id) => (categoryCounts.get(id) ?? 0) > 0 || categoryFilter === id,
-            ).map((id) => (
-              <button
-                key={id}
-                type="button"
-                className={`category-chip${categoryFilter === id ? ' active' : ''}`}
-                aria-pressed={categoryFilter === id}
-                onClick={() => setCategoryFilter(categoryFilter === id ? null : id)}
-              >
-                {translateText(CATEGORY_LABELS[id])}
-                <span className="category-chip-count">{translateText(categoryCounts.get(id) ?? 0)}</span>
-              </button>
-            ))}
-          </div>
-
-          {/*
-            Nur bei mehreren Postfächern. „Postfächer verwalten“ und „Benutzer
-            verwalten“ standen früher daneben und stehen jetzt im Kontomenü
-            oben rechts — dort sind sie aus jeder Ansicht erreichbar, statt
-            hier zwischen den Filtern Platz zu belegen.
-          */}
-          {/*
-            Als Knopfreihe wie die Kategorien, nicht als Auswahlfeld: mit
-            mehreren Postfächern ist das die Frage, die man am häufigsten
-            stellt („was kam bei Firma A rein?“), und ein aufklappendes Feld
-            versteckt gerade die Antwort. Erscheint erst ab zwei Postfächern.
-          */}
-          {knownMailboxIds.length > 1 ? (
-            <div className="mailbox-filter-row" role="group" aria-label={t("Postfach")}>
-              <button
-                type="button"
-                className={`category-chip${mailboxFilter === null ? ' active' : ''}`}
-                aria-pressed={mailboxFilter === null}
-                onClick={() => setMailboxFilter(null)}
-              >{t("Alle Postfächer")}</button>
-              {knownMailboxIds.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`category-chip${mailboxFilter === id ? ' active' : ''}`}
-                  aria-pressed={mailboxFilter === id}
-                  onClick={() => setMailboxFilter(mailboxFilter === id ? null : id)}
-                >
-                  {translateText(mailboxLabel(id))}
-                  <span className="category-chip-count">{translateText(mailboxCounts.get(id) ?? 0)}</span>
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
-
-        <div className="saved-filters-block">
-          <div className="saved-filters-actions">
-            <button
-              type="button"
-              className="ghost small-btn"
-              onClick={() => setShowSaveFilterForm((v) => !v)}
-            >
-              {translateText(showSaveFilterForm ? t("Abbrechen") : t("Filter speichern"))}
-            </button>
-            {filterFeedback ? (
-              <span className="muted small">{translateText(filterFeedback)}</span>
+        {/* Kategorien, Postfächer und gespeicherte Filter braucht man selten —
+            sie stehen zugeklappt, damit über der Liste nur die Suche bleibt. */}
+        <details className="filter-more">
+          <summary>
+            {t("Filter")}
+            {categoryFilter !== null || mailboxFilter !== null ? (
+              <span className="filter-more-active">{t(" · aktiv")}</span>
             ) : null}
-          </div>
-          {showSaveFilterForm ? (
-            <div className="save-filter-form card">
-              <label className="save-filter-label">{t("Name")}<input
-                  type="text"
-                  value={saveFilterName}
-                  onChange={(e) => setSaveFilterName(e.target.value)}
-                  placeholder={query.trim().slice(0, 48) || 'Kurzer Name'}
-                  maxLength={80}
-                />
-              </label>
-              <p className="muted small save-filter-preview">{t("Übernimmt:")}{' '}
-                <strong>{translateText(searchMode === 'gemini' ? t("KI") : t("Stichworte"))}</strong>{' '}
-                — „{translateText(query.trim().slice(0, 120))}
-                {translateText(query.trim().length > 120 ? '…' : '')}“
-              </p>
-              <button
-                type="button"
-                disabled={!query.trim()}
-                onClick={saveCurrentFilter}
-              >{t("Speichern")}</button>
-            </div>
-          ) : null}
-          {savedFilters.length > 0 ? (
-            <div className="saved-filters-chips">
-              <span className="muted small chips-label">{t("Gespeichert:")}</span>
-              <ul className="chips" aria-label={t("Gespeicherte Filter")}>
-                {savedFilters.map((f) => (
-                  <li key={f.id} className="chip-wrap">
-                    <button
-                      type="button"
-                      className="chip"
-                      title={`${f.mode === 'gemini' ? 'KI' : 'Stichworte'}: ${f.query}`}
-                      onClick={() => void applySavedFilter(f)}
-                    >
-                      <span className="chip-mode">
-                        {translateText(f.mode === 'gemini' ? t("KI") : t("SW"))}
-                      </span>
-                      {translateText(f.name)}
-                    </button>
-                    <button
-                      type="button"
-                      className="chip-remove"
-                      aria-label={tFormat("Filter {0} löschen", f.name)}
-                      onClick={() => deleteSavedFilter(f.id)}
-                    >
-                      ×
-                    </button>
-                  </li>
+          </summary>
+          <div className="filter-more-body">
+            <div className="category-filter-block">
+              <div
+                className="category-chips"
+                role="group"
+                aria-label={t("Nach Kategorie filtern")}
+              >
+                <button
+                  type="button"
+                  className={`category-chip${categoryFilter === null ? ' active' : ''}`}
+                  aria-pressed={categoryFilter === null}
+                  onClick={() => setCategoryFilter(null)}
+                >{t("Alle")}</button>
+                {EMAIL_CATEGORIES.filter(
+                  (id) => (categoryCounts.get(id) ?? 0) > 0 || categoryFilter === id,
+                ).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`category-chip${categoryFilter === id ? ' active' : ''}`}
+                    aria-pressed={categoryFilter === id}
+                    onClick={() => setCategoryFilter(categoryFilter === id ? null : id)}
+                  >
+                    {translateText(CATEGORY_LABELS[id])}
+                    <span className="category-chip-count">{translateText(categoryCounts.get(id) ?? 0)}</span>
+                  </button>
                 ))}
-              </ul>
+              </div>
+
+              {/*
+                Nur bei mehreren Postfächern. „Postfächer verwalten“ und „Benutzer
+                verwalten“ standen früher daneben und stehen jetzt im Kontomenü
+                oben rechts — dort sind sie aus jeder Ansicht erreichbar, statt
+                hier zwischen den Filtern Platz zu belegen.
+              */}
+              {/*
+                Als Knopfreihe wie die Kategorien, nicht als Auswahlfeld: mit
+                mehreren Postfächern ist das die Frage, die man am häufigsten
+                stellt („was kam bei Firma A rein?“), und ein aufklappendes Feld
+                versteckt gerade die Antwort. Erscheint erst ab zwei Postfächern.
+              */}
+              {knownMailboxIds.length > 1 ? (
+                <div className="mailbox-filter-row" role="group" aria-label={t("Postfach")}>
+                  <button
+                    type="button"
+                    className={`category-chip${mailboxFilter === null ? ' active' : ''}`}
+                    aria-pressed={mailboxFilter === null}
+                    onClick={() => setMailboxFilter(null)}
+                  >{t("Alle Postfächer")}</button>
+                  {knownMailboxIds.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`category-chip${mailboxFilter === id ? ' active' : ''}`}
+                      aria-pressed={mailboxFilter === id}
+                      onClick={() => setMailboxFilter(mailboxFilter === id ? null : id)}
+                    >
+                      {translateText(mailboxLabel(id))}
+                      <span className="category-chip-count">{translateText(mailboxCounts.get(id) ?? 0)}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
-          ) : null}
-        </div>
+
+            <div className="saved-filters-block">
+              <div className="saved-filters-actions">
+                <button
+                  type="button"
+                  className="ghost small-btn"
+                  onClick={() => setShowSaveFilterForm((v) => !v)}
+                >
+                  {translateText(showSaveFilterForm ? t("Abbrechen") : t("Filter speichern"))}
+                </button>
+                {filterFeedback ? (
+                  <span className="muted small">{translateText(filterFeedback)}</span>
+                ) : null}
+              </div>
+              {showSaveFilterForm ? (
+                <div className="save-filter-form card">
+                  <label className="save-filter-label">{t("Name")}<input
+                      type="text"
+                      value={saveFilterName}
+                      onChange={(e) => setSaveFilterName(e.target.value)}
+                      placeholder={query.trim().slice(0, 48) || 'Kurzer Name'}
+                      maxLength={80}
+                    />
+                  </label>
+                  <p className="muted small save-filter-preview">{t("Übernimmt:")}{' '}
+                    <strong>{translateText(searchMode === 'gemini' ? t("KI") : t("Stichworte"))}</strong>{' '}
+                    — „{translateText(query.trim().slice(0, 120))}
+                    {translateText(query.trim().length > 120 ? '…' : '')}“
+                  </p>
+                  <button
+                    type="button"
+                    disabled={!query.trim()}
+                    onClick={saveCurrentFilter}
+                  >{t("Speichern")}</button>
+                </div>
+              ) : null}
+              {savedFilters.length > 0 ? (
+                <div className="saved-filters-chips">
+                  <span className="muted small chips-label">{t("Gespeichert:")}</span>
+                  <ul className="chips" aria-label={t("Gespeicherte Filter")}>
+                    {savedFilters.map((f) => (
+                      <li key={f.id} className="chip-wrap">
+                        <button
+                          type="button"
+                          className="chip"
+                          title={`${f.mode === 'gemini' ? 'KI' : 'Stichworte'}: ${f.query}`}
+                          onClick={() => void applySavedFilter(f)}
+                        >
+                          <span className="chip-mode">
+                            {translateText(f.mode === 'gemini' ? t("KI") : t("SW"))}
+                          </span>
+                          {translateText(f.name)}
+                        </button>
+                        <button
+                          type="button"
+                          className="chip-remove"
+                          aria-label={tFormat("Filter {0} löschen", f.name)}
+                          onClick={() => deleteSavedFilter(f.id)}
+                        >
+                          ×
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </details>
 
         {geminiError ? <p className="error">{translateText(geminiError)}</p> : null}
         {rtdbListenError ? (
@@ -1505,102 +1597,62 @@ export default function App() {
             {translateText(folderActionError)}
           </p>
         ) : null}
-        <span className="muted">
-          {isSearchActive ? (
-            <>
-              {translateText(displayThreads.length)}{t(" Unterhaltung")}{translateText(displayThreads.length === 1 ? '' : t("en"))}
-              {translateText(threadListTotalMessages > displayThreads.length
-                ? tFormat(" · {0} Nachrichten", threadListTotalMessages)
-                : null)}
-              {' '}
-              <span className="muted">{t("(alle Ordner)")}</span>
-            </>
-          ) : (
-            <>
-              {translateText(browsedThreads.length)}{t(" Unterhaltung")}{translateText(browsedThreads.length === 1 ? '' : t("en"))}
-              {translateText(browsedTotalMessages > browsedThreads.length
-                ? tFormat(" · {0} Nachrichten", browsedTotalMessages)
-                : null)}
-            </>
-          )}
-        </span>
+        {isSearchActive ? (
+          <span className="muted small">
+            {translateText(displayThreads.length)}{t(" Unterhaltung")}{translateText(displayThreads.length === 1 ? '' : t("en"))}
+            {translateText(threadListTotalMessages > displayThreads.length
+              ? tFormat(" · {0} Nachrichten", threadListTotalMessages)
+              : null)}
+            {' '}{t("(alle Ordner)")}
+          </span>
+        ) : null}
       </section>
 
-      <ul className="list">
-        {browsedThreads.map((thread) => {
-          const head = thread.membersDesc[0]
-          const liKey = thread.membersDesc
-            .map((r) => r.id)
-            .sort()
-            .join('|')
-          const unread = head.userRead !== true
+      {showInboxTabs ? (
+        <div className="inbox-tabs" role="group" aria-label={t("Bereiche im Posteingang")}>
+          {INBOX_TABS.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              className={`inbox-tab${inboxTab === tab ? ' active' : ''}`}
+              aria-pressed={inboxTab === tab}
+              onClick={() => pickInboxTab(tab)}
+            >
+              {t(INBOX_TAB_LABELS[tab])}
+              <span className="inbox-tab-count">{inboxTabCounts[tab]}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <ul className="mail-rows" aria-label={t("Unterhaltungen")}>
+        {browsedThreads.map((thread, index) => {
+          const key = threadKey(thread)
           const dragPayload = stringifyThreadDragPayload(
             thread.membersAsc.map((r) => r.id),
           )
           return (
-            <li key={liKey} className="list-item-email">
-              <div
-                className="email-drag-handle"
-                draggable={moveBusyKey !== liKey}
-                title={t("Zum Ordner ziehen")}
-                aria-label={t("Unterhaltung zum Ordner ziehen (Drag and Drop)")}
-                onDragStart={(e) => {
-                  habmailThreadDragSessionActive = true
-                  e.dataTransfer.effectAllowed = 'copyMove'
-                  e.dataTransfer.setData('text/plain', dragPayload)
-                  e.dataTransfer.setData(
-                    HABMAIL_THREAD_DRAG_MIME,
-                    dragPayload,
-                  )
-                  setMailDropHighlightId(null)
-                }}
-                onDragEnd={() => {
-                  habmailThreadDragSessionActive = false
-                  setMailDropHighlightId(null)
-                }}
-              >
-                <span className="email-drag-grip" aria-hidden>
-                  ⋮⋮
-                </span>
-              </div>
-              <EmailCard
+            <li
+              key={key}
+              data-thread-key={key}
+              draggable={!isCompactLayout && moveBusyKey !== key}
+              onDragStart={(e) => {
+                habmailThreadDragSessionActive = true
+                e.dataTransfer.effectAllowed = 'copyMove'
+                e.dataTransfer.setData('text/plain', dragPayload)
+                e.dataTransfer.setData(HABMAIL_THREAD_DRAG_MIME, dragPayload)
+                setMailDropHighlightId(null)
+              }}
+              onDragEnd={() => {
+                habmailThreadDragSessionActive = false
+                setMailDropHighlightId(null)
+              }}
+            >
+              <MailRow
                 thread={thread}
-                unread={unread}
-                onMarkInteracted={() => void markThreadRead(thread)}
-                onMarkUnread={() => void markThreadUnread(thread)}
-                onRequestDelete={() => {
-                  setFolderActionError(null)
-                  setThreadDeleteTarget(thread)
-                }}
-                onRequestMove={() => {
-                  setFolderActionError(null)
-                  setMoveTarget(thread)
-                }}
-                onFile={() => void fileThread(thread)}
-                fileTarget={
-                  thread.membersDesc.find((r) => r.suggestedFolder)?.suggestedFolder ?? null
-                }
-                onReply={() =>
-                  setCompose({ mode: 'reply', row: head })
-                }
-                onForward={() =>
-                  setCompose({ mode: 'forward', row: head })
-                }
-                calendarEvents={calendarEvents}
-                onOpenCalendar={showCalendar}
-                mailHtmlPath={mailHtmlPath}
-                composer={
-                  user && ownerId && inlineComposeRowId !== null &&
-                  thread.membersAsc.some((r) => r.id === inlineComposeRowId) ? (
-                    <SendMailModal
-                      inline
-                      compose={compose}
-                      user={user}
-                      ownerId={ownerId}
-                      onClose={() => setCompose(null)}
-                    />
-                  ) : null
-                }
+                selected={index === selectedIndex}
+                now={listNow}
+                onOpen={() => openThread(index)}
               />
             </li>
           )
@@ -1635,6 +1687,61 @@ export default function App() {
           )}
         </div>
       ) : null}
+      {!isCompactLayout && browsedThreads.length > 0 ? (
+        <p className="kbd-hints">
+          <span><kbd>J</kbd> <kbd>K</kbd> {t("wechseln")}</span>
+          <span><kbd>E</kbd> {t("erledigt")}</span>
+          <span><kbd>R</kbd> {t("antworten")}</span>
+          <span><kbd>N</kbd> {t("neue Mail")}</span>
+        </p>
+      ) : null}
+      </div>
+
+      {selectedThread ? (
+        <div className="inbox-reader-col">
+          {isCompactLayout ? (
+            <button type="button" className="ghost reader-back" onClick={() => setSelection(null)}>
+              <span aria-hidden>‹</span> {t("Zurück")}
+            </button>
+          ) : null}
+          <MailReader
+            key={threadKey(selectedThread)}
+            thread={selectedThread}
+            onMarkInteracted={() => void markThreadRead(selectedThread)}
+            onMarkUnread={() => void markThreadUnread(selectedThread)}
+            onRequestDelete={() => {
+              setFolderActionError(null)
+              setThreadDeleteTarget(selectedThread)
+            }}
+            onRequestMove={() => {
+              setFolderActionError(null)
+              setMoveTarget(selectedThread)
+            }}
+            onFile={() => void fileThread(selectedThread)}
+            fileTarget={
+              selectedThread.membersDesc.find((r) => r.suggestedFolder)?.suggestedFolder ?? null
+            }
+            onReply={() => setCompose({ mode: 'reply', row: selectedThread.membersDesc[0] })}
+            onForward={() => setCompose({ mode: 'forward', row: selectedThread.membersDesc[0] })}
+            calendarEvents={calendarEvents}
+            onOpenCalendar={showCalendar}
+            mailHtmlPath={mailHtmlPath}
+            composer={
+              user && ownerId && inlineComposeRowId !== null &&
+              selectedThread.membersAsc.some((r) => r.id === inlineComposeRowId) ? (
+                <SendMailModal
+                  inline
+                  compose={compose}
+                  user={user}
+                  ownerId={ownerId}
+                  onClose={() => setCompose(null)}
+                />
+              ) : null
+            }
+          />
+        </div>
+      ) : null}
+      </div>
       </>
       )}
 
@@ -1886,232 +1993,5 @@ export default function App() {
         onClose={() => setCompose(null)}
       />
     </div>
-  )
-}
-
-/** Cent-Beträge als „1.234,50 €“ — die Währung kann fehlen. */
-function formatAmount(amountCents: number, currency?: string): string {
-  const value = amountCents / 100
-  try {
-    return new Intl.NumberFormat(getLocale(), {
-      style: 'currency',
-      currency: currency || 'EUR',
-    }).format(value)
-  } catch {
-    // Ungültiger Währungscode aus der KI-Auswertung: lieber die nackte Zahl.
-    return `${value.toFixed(2)} ${currency ?? ''}`.trim()
-  }
-}
-
-function fromLineForRow(row: EmailRow): string {
-  return row.senderName && row.sender
-    ? `${row.senderName} <${row.sender}>`
-    : row.sender || row.senderName || '—'
-}
-
-/**
- * Hinweis, wenn eine Mail als „hat Anhang“ markiert ist, zu den Anhängen
- * aber gar nichts in der Datenbank steht — nicht einmal ein Name.
- *
- * Steht dort eine Liste, sagt die bei jeder Datei selbst, warum sie fehlt.
- * Derselbe Satz noch einmal darüber wäre nur doppelt.
- */
-function AttachmentMissingDataHint({ row }: { row: EmailRow }) {
-  if (!row.hasAttachment) return null
-  if ((row.attachments ?? []).length > 0) return null
-
-  return (
-    <p className="muted small attachment-nodata">
-      <strong>{t("Anhang vorhanden, aber nicht gespeichert.")}</strong>{t(" Zu dieser Mail liegen keine Anhangdaten in der Datenbank. Zum Öffnen bleibt der Weg über das Postfach selbst.")}</p>
-  )
-}
-
-function EmailCard({
-  thread,
-  unread,
-  onMarkInteracted,
-  onMarkUnread,
-  onRequestDelete,
-  onRequestMove,
-  onFile,
-  fileTarget,
-  onReply,
-  onForward,
-  calendarEvents,
-  onOpenCalendar,
-  mailHtmlPath,
-  composer,
-}: {
-  thread: EmailThread
-  unread: boolean
-  onMarkInteracted: () => void
-  onMarkUnread: () => void
-  onRequestDelete: () => void
-  onRequestMove: () => void
-  onFile: () => void
-  fileTarget: SuggestedFolder | null
-  onReply: () => void
-  onForward: () => void
-  calendarEvents: CalendarEvent[]
-  onOpenCalendar: (draft: CalendarDraft, eventId?: string | null) => void
-  mailHtmlPath: string
-  composer: ReactNode
-}) {
-  const [open, setOpen] = useState(false)
-  const head = thread.membersDesc[0]
-  const attCountHead = head.attachments?.length ?? 0
-  const fromLine = fromLineForRow(head)
-  const multi = thread.membersAsc.length > 1
-
-  function toggleDetails() {
-    setOpen((o) => {
-      if (!o) onMarkInteracted()
-      return !o
-    })
-  }
-
-  return (
-    <article
-      className={`card email${unread ? ' email-unread' : ''}`}
-    >
-      <div className="email-head">
-        <div className="email-head-body">
-          <h2>{translateText(head.subject || '(Ohne Betreff)')}</h2>
-          <p className="meta">
-            <span className="email-from-line">{translateText(fromLine)}</span>
-            {multi ? (
-              <span className="pill pill-thread" title={t("Zusammengehörige Nachrichten")}>
-                {translateText(thread.membersAsc.length)}{t(" im Verlauf")}</span>
-            ) : null}
-            <span className="pill">{translateText(head.category || '—')}</span>
-            {head.priority ? (
-              <span className="pill pill-prio">{translateText(head.priority)}</span>
-            ) : null}
-            {head.mailboxId ? (
-              <span className="pill pill-muted" title={tFormat("Empfangen über {0}", head.mailboxId)}>
-                {translateText(mailboxLabel(head.mailboxId))}
-              </span>
-            ) : null}
-            {head.invoice?.amountCents !== undefined ? (
-              <span className="pill" title={t("Betrag laut Rechnung")}>
-                {translateText(formatAmount(head.invoice.amountCents, head.invoice.currency))}
-              </span>
-            ) : null}
-            <span className={`status status-${norm(head.status)}`}>
-              {translateText(head.status)}
-            </span>
-            {head.hasAttachment ? (
-              <span className="muted">
-                {translateText(attCountHead > 0
-                  ? tFormat("{0} Anhang/Anhänge", attCountHead)
-                  : t("Mit Anhang"))}
-              </span>
-            ) : null}
-          </p>
-        </div>
-      </div>
-      <button
-        type="button"
-        className="email-summary-toggle"
-        aria-expanded={open}
-        onClick={toggleDetails}
-      >
-        <span className="summary">{translateText(head.summary || '—')}</span>
-        <span className="summary-more">{open ? t('Weniger anzeigen') : t('Ganze Mail lesen')}</span>
-      </button>
-      {/* Woher die Zusammenfassung stammt. Ohne das bleibt es Vertrauenssache,
-          ob sie den Beleg kennt oder nur den Mailtext — und genau das ist die
-          Frage, wenn im Text bloß „anbei unsere Rechnung" steht. */}
-      {head.hasAttachment && head.attachmentsAnalyzed !== undefined ? (
-        <p className="muted small summary-source">
-          {translateText(head.attachmentsAnalyzed > 0
-            ? tFormat("Zusammenfassung samt {0} Anhang{1}", head.attachmentsAnalyzed, head.attachmentsAnalyzed === 1 ? '' : 'ängen')
-            : t("Zusammenfassung nur aus dem Mailtext — kein Anhang war lesbar."))}
-        </p>
-      ) : null}
-      <MailAppointments
-        rows={thread.membersDesc}
-        events={calendarEvents}
-        onOpen={(eventId, draft) => onOpenCalendar(draft, eventId)}
-      />
-      <MailActions
-        fileTarget={fileTarget}
-        filed={Boolean(head.folderId)}
-        onReply={() => {
-          onMarkInteracted()
-          onReply()
-        }}
-        onForward={() => {
-          onMarkInteracted()
-          onForward()
-        }}
-        onFile={onFile}
-        onMove={onRequestMove}
-        onMarkUnread={onMarkUnread}
-        onDelete={onRequestDelete}
-      />
-      {composer}
-      <p className="muted small">{t("Zuletzt: ")}{translateText(head.receivedAt || '—')}
-        {multi ? (
-          <>
-            {' '}{t("· älteste: ")}{translateText(thread.membersAsc[0]?.receivedAt || '—')}
-          </>
-        ) : null}
-      </p>
-      {open ? (
-        <div className="body-block">
-          {multi ? (
-            <>
-              <h3>{t("Verlauf (")}{translateText(thread.membersAsc.length)}{t(" Nachrichten)")}</h3>
-              <p className="muted small thread-hint">{t("Zusammengefasst nach gleichem Kernthema im Betreff (ohne Re:/Fwd:/AW: usw.).")}</p>
-              <ol className="thread-timeline">
-                {thread.membersAsc.map((r) => {
-                  const fl = fromLineForRow(r)
-                  return (
-                    <li key={r.id} className="thread-msg">
-                      <div className="thread-msg-head">
-                        <strong className="email-from-line">{translateText(fl)}</strong>
-                        <span className="muted small">
-                          {translateText(r.receivedAt || '—')}
-                        </span>
-                      </div>
-                      {r.subject && r.subject !== head.subject ? (
-                        <p className="thread-msg-subject muted small">
-                          {translateText(r.subject)}
-                        </p>
-                      ) : null}
-                      {r.summary ? (
-                        <p className="thread-msg-summary small">{translateText(r.summary)}</p>
-                      ) : null}
-                      <MailTranslation key={r.id} subject={r.subject} text={r.originalBody || ''} />
-                      <MailBody row={r} htmlRoot={mailHtmlPath} />
-                      <AttachmentMissingDataHint row={r} />
-                      <AttachmentList
-                        attachments={r.attachments ?? []}
-                        idPrefix={r.id}
-                        heading={t("Anhänge")}
-                        titleTag="h4"
-                      />
-                    </li>
-                  )
-                })}
-              </ol>
-            </>
-          ) : (
-            <>
-              <MailTranslation subject={head.subject} text={head.originalBody || ''} />
-              <MailBody row={head} htmlRoot={mailHtmlPath} />
-              <AttachmentMissingDataHint row={head} />
-              <AttachmentList
-                attachments={head.attachments ?? []}
-                idPrefix={head.id}
-                heading={t("Anhänge")}
-                titleTag="h3"
-              />
-            </>
-          )}
-        </div>
-      ) : null}
-    </article>
   )
 }

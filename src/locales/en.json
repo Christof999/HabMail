@@ -7601,5 +7601,17 @@
   "Ziehen Sie ein Projekt aus der Liste links in die Zelle von Mitarbeiter und Tag. Ihre Leute sehen ihre Einsätze in Werkbank Zeit unter „Mein Plan“. Mit dem Lager zeigt die Plantafel auch, welches Material noch fehlt.": "Drag a project from the list on the left into the Employee and Day cell. Your people will see their missions in Werkbank Zeit under “My Plan”. Along with the inventory, the planning board also shows which materials are still missing.",
   "Zugewiesene Besichtigungen erscheinen sofort in Werkbank Zeit. Push setzt aktivierte Benachrichtigungen auf dem Mitarbeitergerät voraus.": "Assigned viewings appear immediately in Werkbank Zeit. Push requires notifications to be enabled on the employee device.",
   "initWerkbank() wurde nicht aufgerufen.": "initWerkbank() was not called.",
-  "je Lieferant und Nachbestellung per E-Mail – auch über Mörgel und den Autopiloten.": "per supplier and repeat orders via email – also via Mörgel and the autopilot."
+  "je Lieferant und Nachbestellung per E-Mail – auch über Mörgel und den Autopiloten.": "per supplier and repeat orders via email – also via Mörgel and the autopilot.",
+  "Suchen …": "Search …",
+  "Frag die KI, z. B. Angebote von Mayer …": "Ask the AI, e.g. quotes from Mayer …",
+  " · aktiv": " · active",
+  "Bereiche im Posteingang": "Inbox sections",
+  "Wichtig": "Important",
+  "Unterhaltungen": "Conversations",
+  "wechseln": "switch",
+  "erledigt": "done",
+  "antworten": "reply",
+  "neue Mail": "new email",
+  "Kurz gesagt": "In short",
+  "{0} Nachrichten im Verlauf": "{0} messages in thread"
 }

@@ -44,8 +44,8 @@ self.addEventListener('push', (event) => {
   const title = note.title || data.title || 'HabMail'
   const options = {
     body: note.body || data.body || '',
-    icon: '/favicon.svg',
-    badge: '/favicon.svg',
+    icon: '/icon-192.png',
+    badge: '/badge-96.png',
     tag: data.tag || TAG,
     // Ohne das bleibt eine ersetzte Meldung stumm und ungesehen — bei „zwei
     // weitere neue Mails" ist genau das Ersetzen aber die Nachricht.

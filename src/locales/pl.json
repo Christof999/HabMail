@@ -7601,5 +7601,17 @@
   "Ziehen Sie ein Projekt aus der Liste links in die Zelle von Mitarbeiter und Tag. Ihre Leute sehen ihre Einsätze in Werkbank Zeit unter „Mein Plan“. Mit dem Lager zeigt die Plantafel auch, welches Material noch fehlt.": "Przeciągnij projekt z listy po lewej stronie do komórki Pracownik i Dzień. Twoi ludzie zobaczą swoje misje w Werkbank Zeit w sekcji „Mój plan”. Tablica planistyczna wraz z inwentarzem pokazuje także, jakich materiałów jeszcze brakuje.",
   "Zugewiesene Besichtigungen erscheinen sofort in Werkbank Zeit. Push setzt aktivierte Benachrichtigungen auf dem Mitarbeitergerät voraus.": "Przypisane wyświetlenia pojawiają się natychmiast w Werkbank Zeit. Push wymaga włączenia powiadomień na urządzeniu pracownika.",
   "initWerkbank() wurde nicht aufgerufen.": "initWerkbank() nie została wywołana.",
-  "je Lieferant und Nachbestellung per E-Mail – auch über Mörgel und den Autopiloten.": "na dostawcę i powtarzaj zamówienia za pośrednictwem poczty elektronicznej – także za pośrednictwem Mörgel i autopilota."
+  "je Lieferant und Nachbestellung per E-Mail – auch über Mörgel und den Autopiloten.": "na dostawcę i powtarzaj zamówienia za pośrednictwem poczty elektronicznej – także za pośrednictwem Mörgel i autopilota.",
+  "Suchen …": "Szukaj …",
+  "Frag die KI, z. B. Angebote von Mayer …": "Zapytaj AI, np. oferty od Mayera …",
+  " · aktiv": " · aktywny",
+  "Bereiche im Posteingang": "Sekcje skrzynki odbiorczej",
+  "Wichtig": "Ważne",
+  "Unterhaltungen": "Rozmowy",
+  "wechseln": "przełącz",
+  "erledigt": "załatwione",
+  "antworten": "odpowiedz",
+  "neue Mail": "nowa wiadomość",
+  "Kurz gesagt": "W skrócie",
+  "{0} Nachrichten im Verlauf": "{0} wiadomości w wątku"
 }

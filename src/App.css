@@ -5,7 +5,7 @@
 }
 
 .shell.shell--wide {
-  max-width: 1180px;
+  max-width: 1440px;
 }
 
 .shell.narrow {
@@ -27,7 +27,7 @@
   align-self: flex-start;
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 14px);
+  border-radius: var(--radius-lg);
   background: var(--card);
   box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.06));
 }
@@ -41,7 +41,7 @@
 }
 
 .folder-sidebar-title {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -67,7 +67,7 @@
 }
 
 .folder-row--mail-drop-active {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .folder-nav {
@@ -93,10 +93,10 @@
   width: 100%;
   text-align: left;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   padding: 0.4rem 0.5rem;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -157,7 +157,7 @@
   border-radius: 999px;
   background: var(--pill-bg);
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -184,7 +184,7 @@
   align-items: stretch;
   gap: 0.2rem;
   margin-bottom: 0.1rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   transition: background-color 140ms ease;
 }
 
@@ -274,14 +274,14 @@
   justify-content: center;
   gap: 0.4rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   font-weight: 400;
   line-height: 1;
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   box-shadow: none;
   color: var(--muted);
@@ -337,7 +337,7 @@
   gap: 0.5rem;
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
 }
 
 /* --- Verschieben-Fenster --- */
@@ -353,7 +353,7 @@
   padding: 0.55rem 0.65rem;
   margin-bottom: 0.5rem;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
   color: var(--text);
 }
@@ -379,12 +379,12 @@
   width: 100%;
   text-align: left;
   font: inherit;
-  font-size: 0.92rem;
+  font-size: var(--fs-base);
   /* Fingergröße, auch am Rechner — hier wird getroffen, nicht gezielt. */
   min-height: 2.75rem;
   padding: 0.5rem 0.7rem;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   box-shadow: none;
   color: var(--text);
@@ -475,7 +475,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--muted);
   margin-top: 0.75rem;
 }
@@ -484,7 +484,7 @@
 .folder-modal-label select {
   font: inherit;
   padding: 0.5rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--text);
@@ -495,12 +495,6 @@
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 1.1rem;
-}
-
-.card.email.email-unread {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
-    0 0 22px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
 .top {
@@ -549,21 +543,21 @@
 }
 
 h1 {
-  font-size: 1.625rem;
+  font-size: var(--fs-2xl);
   font-weight: 600;
   letter-spacing: -0.035em;
   margin: 0 0 0.25rem;
 }
 
 h2 {
-  font-size: 1.0625rem;
+  font-size: var(--fs-lg);
   font-weight: 600;
   letter-spacing: -0.02em;
   margin: 0 0 0.35rem;
 }
 
 h3 {
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -573,16 +567,16 @@ h3 {
 
 .muted {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 .small {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 
 .error {
   color: var(--danger);
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 .bar {
@@ -607,7 +601,7 @@ h3 {
 .segmented {
   display: inline-flex;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--segmented-bg, rgba(120, 120, 128, 0.12));
   gap: 2px;
   box-shadow: var(--shadow-sm, none);
@@ -618,12 +612,12 @@ h3 {
   min-width: 0;
   margin: 0;
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
   letter-spacing: -0.01em;
   padding: 0.38rem 0.55rem;
   border: none;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: transparent;
   /* Der Grundstil für button legt einen farbigen Ring an. In einem Segment
      bekäme damit jeder einzelne Knopf eine eigene Umrandung — es soll aber
@@ -648,7 +642,7 @@ h3 {
 .theme-segmented button {
   padding-left: 0.45rem;
   padding-right: 0.45rem;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .toolbar {
@@ -691,7 +685,7 @@ h3 {
 
 .small-btn {
   padding: 0.35rem 0.65rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
 }
 
 .save-filter-form {
@@ -705,13 +699,13 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
 .save-filter-label input {
   padding: 0.45rem 0.55rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--text);
@@ -746,7 +740,7 @@ button.category-chip {
   color: var(--text);
   padding: 0.28rem 0.7rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   cursor: pointer;
 }
 
@@ -761,7 +755,7 @@ button.category-chip.active {
 }
 
 .category-chip-count {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   opacity: 0.75;
   font-variant-numeric: tabular-nums;
 }
@@ -781,9 +775,9 @@ button.category-chip.active {
 
 .mailbox-filter select {
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   padding: 0.25rem 0.4rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--text);
@@ -828,7 +822,7 @@ button.chip {
   color: var(--text);
   padding: 0.3rem 0.15rem 0.3rem 0.55rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   cursor: pointer;
 }
 
@@ -837,7 +831,7 @@ button.chip:hover {
 }
 
 .chip-mode {
-  font-size: 0.65rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -851,7 +845,7 @@ button.chip:hover {
   background: transparent;
   color: var(--muted);
   padding: 0 0.45rem;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   line-height: 1;
   cursor: pointer;
 }
@@ -866,7 +860,7 @@ button.chip:hover {
   flex: 1;
   min-width: 200px;
   padding: 0.55rem 0.75rem;
-  border-radius: var(--radius-md, 10px);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--text);
@@ -897,39 +891,6 @@ button.chip:hover {
   max-width: 100%;
 }
 
-.email-drag-handle {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.65rem;
-  min-height: 3.25rem;
-  align-self: stretch;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--pill-bg);
-  color: var(--muted);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-drag: element;
-}
-
-.email-drag-handle:active {
-  cursor: grabbing;
-}
-
-.email-drag-handle[draggable='false'] {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.email-drag-grip {
-  font-size: 0.65rem;
-  line-height: 1;
-  letter-spacing: -0.12em;
-}
-
 .empty {
   margin-top: 1rem;
 }
@@ -946,7 +907,7 @@ button.chip:hover {
 .hint-list {
   margin: 0.5rem 0 0;
   padding-left: 1.2rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 .hint-list li {
@@ -956,7 +917,7 @@ button.chip:hover {
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 14px);
+  border-radius: var(--radius-lg);
   padding: 1.1rem 1.15rem;
   box-shadow: var(--shadow-card, none);
 }
@@ -976,13 +937,13 @@ form.card label {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
 form.card input {
   padding: 0.55rem 0.65rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--text);
@@ -992,16 +953,12 @@ form.card input {
 button {
   font: inherit;
   cursor: pointer;
-  border: none;
-  border-radius: 9999px;
-  padding: 0.55rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.95rem;
   background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  box-shadow:
-    0 1px 2px rgba(15, 15, 20, 0.06),
-    0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+  color: var(--accent-fg);
+  font-weight: 560;
 }
 
 button:hover:not(:disabled) {
@@ -1021,16 +978,15 @@ button:disabled {
 }
 
 button.ghost {
-  background: transparent;
-  color: var(--accent);
+  background: var(--card);
+  color: var(--text);
   border: 1px solid var(--border);
-  font-weight: 600;
-  box-shadow: none;
+  font-weight: 500;
 }
 
 button.ghost:hover:not(:disabled) {
   filter: none;
-  background: var(--accent-soft);
+  background: var(--sunk);
 }
 
 .email-head {
@@ -1066,7 +1022,7 @@ button.ghost:hover:not(:disabled) {
   margin-right: -0.35rem;
   padding: 0.45rem 0.35rem;
   border: none;
-  border-radius: var(--radius-md, 10px);
+  border-radius: var(--radius-md);
   background: transparent !important;
   font: inherit;
   text-align: left;
@@ -1122,7 +1078,7 @@ button.ghost:hover:not(:disabled) {
 .modal-close {
   flex-shrink: 0;
   padding: 0.25rem 0.55rem;
-  font-size: 1.25rem;
+  font-size: var(--fs-xl);
   line-height: 1;
 }
 
@@ -1136,7 +1092,7 @@ button.ghost:hover:not(:disabled) {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
@@ -1144,7 +1100,7 @@ button.ghost:hover:not(:disabled) {
 .send-mail-form select,
 .send-mail-form textarea {
   padding: 0.55rem 0.65rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--text);
@@ -1169,7 +1125,7 @@ button.ghost:hover:not(:disabled) {
   flex-wrap: wrap;
   gap: 0.35rem 0.6rem;
   align-items: center;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--muted);
   margin: 0;
 }
@@ -1191,12 +1147,7 @@ button.ghost:hover:not(:disabled) {
   color: var(--pill-fg);
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.75rem;
-}
-
-.pill-prio {
-  background: var(--pre-bg);
-  color: var(--muted);
+  font-size: var(--fs-xs);
 }
 
 .pill-muted {
@@ -1224,7 +1175,7 @@ button.ghost:hover:not(:disabled) {
 
 .mailbox-item {
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   padding: 0.6rem 0.7rem;
 }
 
@@ -1246,7 +1197,7 @@ button.ghost:hover:not(:disabled) {
 
 .mailbox-error {
   color: var(--danger, #c0392b);
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   margin: 0.35rem 0 0;
   overflow-wrap: anywhere;
 }
@@ -1259,7 +1210,7 @@ button.ghost:hover:not(:disabled) {
   margin-top: 0.5rem;
   padding: 0.1rem 0.7rem 0.7rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 /* Das Bearbeiten-Feld sitzt im Postfach-Eintrag selbst: Wer es aufklappt, soll
@@ -1284,8 +1235,8 @@ button.ghost:hover:not(:disabled) {
   padding: 0.5rem 0.7rem;
   margin: 0.5rem 0 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  font-size: 0.82rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
   color: var(--muted);
   display: flex;
   flex-direction: column;
@@ -1305,12 +1256,12 @@ button.ghost:hover:not(:disabled) {
   margin-top: 1rem;
   padding: 0.8rem 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .older-import h4 {
   margin: 0 0 0.2rem;
-  font-size: 0.95rem;
+  font-size: var(--fs-base);
 }
 
 .older-import-row {
@@ -1325,7 +1276,7 @@ button.ghost:hover:not(:disabled) {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
@@ -1346,7 +1297,7 @@ button.ghost:hover:not(:disabled) {
   align-items: center;
   gap: 0.45rem;
   margin-top: 0.75rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
@@ -1372,12 +1323,6 @@ button.ghost:hover:not(:disabled) {
   flex: 0 0 5.5rem;
 }
 
-.pill-thread {
-  background: var(--pre-bg);
-  color: var(--accent);
-  border: 1px solid var(--border);
-}
-
 .thread-hint {
   margin: 0 0 0.75rem;
 }
@@ -1398,7 +1343,7 @@ button.ghost:hover:not(:disabled) {
   padding: 0.75rem 0.85rem;
   background: var(--pre-bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   min-width: 0;
   max-width: 100%;
 }
@@ -1409,7 +1354,7 @@ button.ghost:hover:not(:disabled) {
   justify-content: space-between;
   gap: 0.35rem 0.75rem;
   margin-bottom: 0.5rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   align-items: flex-start;
   min-width: 0;
 }
@@ -1437,7 +1382,7 @@ button.ghost:hover:not(:disabled) {
 }
 
 .thread-atts h4 {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1450,7 +1395,7 @@ button.ghost:hover:not(:disabled) {
 }
 
 h3.attachment-list-title {
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
 }
 
 .attachment-list {
@@ -1471,8 +1416,8 @@ h3.attachment-list-title {
   padding: 0.5rem 0.65rem;
   background: var(--input-bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.9rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-base);
 }
 
 .attachment-meta {
@@ -1515,9 +1460,9 @@ h3.attachment-list-title {
   overflow: hidden;
   background: var(--pre-bg);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 
 button.attachment-preview {
@@ -1539,10 +1484,10 @@ button.attachment-preview {
   left: 0.3rem;
   bottom: 0.3rem;
   padding: 0.05rem 0.35rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, 0.6);
   color: #fff;
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.03em;
 }
@@ -1571,7 +1516,7 @@ button.attachment-preview {
   padding: 0.55rem 0.65rem;
   background: var(--pre-bg);
   border: 1px dashed var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   line-height: 1.45;
 }
 
@@ -1579,20 +1524,10 @@ button.attachment-preview {
   font-size: 0.8em;
 }
 
-.status {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.status-unread {
-  color: var(--accent);
-}
-
 .summary {
   margin: 0;
   line-height: 1.45;
-  font-size: 0.95rem;
+  font-size: var(--fs-base);
   color: var(--text);
 }
 
@@ -1613,7 +1548,7 @@ pre.body {
   white-space: pre-wrap;
   word-break: break-word;
   overflow-wrap: anywhere;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   line-height: 1.4;
   max-height: 320px;
   overflow-x: auto;
@@ -1621,21 +1556,21 @@ pre.body {
   -webkit-overflow-scrolling: touch;
   padding: 0.65rem 0.75rem;
   background: var(--pre-bg);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
 }
 
 .atts ul {
   margin: 0;
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 code {
   font-size: 0.88em;
   background: var(--pre-bg);
   padding: 0.1rem 0.3rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 /* Primär-Button-Styles nicht auf Filter-Chips anwenden */
@@ -1662,7 +1597,7 @@ code {
   min-height: 2.75rem;
   padding: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -1690,7 +1625,7 @@ code {
 
 .bar--app h1 {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: var(--fs-xl);
 }
 
 /* --- Kontomenü --- */
@@ -1710,7 +1645,7 @@ code {
   background: var(--input-bg);
   color: var(--text);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1771,7 +1706,7 @@ code {
 }
 
 .account-section-label {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1787,7 +1722,7 @@ code {
 
 .account-section .theme-segmented button {
   flex: 1;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   padding: 0.5rem 0.4rem;
 }
 
@@ -1802,7 +1737,7 @@ code {
   text-align: left;
   min-height: 2.75rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   background: var(--input-bg);
   color: var(--text);
@@ -1820,7 +1755,7 @@ code {
 
 .account-path {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   line-height: 1.4;
 }
 
@@ -1843,7 +1778,7 @@ code {
 .bar-menu-icon span {
   display: block;
   height: 2px;
-  border-radius: 1px;
+  border-radius: var(--radius-sm);
   background: currentColor;
 }
 
@@ -1855,7 +1790,7 @@ code {
 }
 
 .folder-drawer-close {
-  font-size: 1.35rem;
+  font-size: var(--fs-xl);
   font-weight: 300;
 }
 
@@ -1981,11 +1916,11 @@ code {
   .bar--compact .view-switch button {
     flex: 1;
     min-height: 2.5rem;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
   }
 
   .bar--compact h1 {
-    font-size: 1.2rem;
+    font-size: var(--fs-xl);
   }
 
   /* Auf dem Handy als Blatt von unten: dort ist der Daumen. */
@@ -1996,7 +1931,7 @@ code {
 
   .account-sheet {
     max-width: none;
-    border-radius: 18px 18px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   }
 
@@ -2006,7 +1941,7 @@ code {
     min-height: 2.75rem;
     padding-left: 0.45rem;
     padding-right: 0.45rem;
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
   }
 
   /* Die 0,68rem von früher gibt es nicht mehr: das Erscheinungsbild sitzt
@@ -2074,10 +2009,6 @@ code {
    * Rem Breite weg — für ein Versprechen, das er nicht halten konnte. Das
    * Verschieben läuft hier über den Ordner-Knopf an der Mail.
    */
-  .list-item-email .email-drag-handle {
-    display: none;
-  }
-
   .folder-item,
   .folder-item-root {
     min-height: 2.75rem;
@@ -2129,7 +2060,7 @@ code {
     min-height: 2.5rem;
     padding: 0 0.8rem;
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: var(--radius-md);
   }
 
   /* Mit Beschriftung ist das Zeichen davor nur noch Dekoration. */
@@ -2145,7 +2076,7 @@ code {
 
   .folder-action-label {
     display: inline;
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
   }
 
   .modal-overlay {
@@ -2179,7 +2110,7 @@ code {
   .modal.card {
     max-width: none;
     width: 100%;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     max-height: min(92dvh, 640px);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -2209,7 +2140,7 @@ code {
     max-width: none;
     width: 100%;
     margin: 0;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--card);
     border: 1px solid var(--border);
     border-bottom: none;
@@ -2276,7 +2207,7 @@ code {
     box-sizing: border-box;
     text-align: center;
     padding: 0.55rem 0.65rem;
-    border-radius: var(--radius-md, 10px);
+    border-radius: var(--radius-md);
     background: var(--pill-bg);
     border: 1px solid var(--border);
     font-weight: 500;
@@ -2328,7 +2259,7 @@ code {
 /* --- Buchhaltung --- */
 
 .view-switch button {
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
 }
 
 .accounting {
@@ -2383,7 +2314,7 @@ code {
 }
 
 .month-label {
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
   font-weight: 600;
   letter-spacing: -0.01em;
   min-width: 0;
@@ -2433,7 +2364,7 @@ code {
 }
 
 .invoice-date {
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2462,7 +2393,7 @@ code {
 }
 
 .invoice-attach {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
@@ -2476,7 +2407,7 @@ code {
   font-weight: 600;
   padding: 0.2rem 0.45rem;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -2511,11 +2442,11 @@ code {
 .invoice-edit input {
   flex: 1 1 7rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   padding: 0.4rem 0.5rem;
   min-height: 2.5rem;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--input-bg);
   color: var(--text);
   min-width: 0;
@@ -2559,7 +2490,7 @@ code {
 }
 
 .accounting-sum-label {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -2567,7 +2498,7 @@ code {
 }
 
 .accounting-sum-value {
-  font-size: 1.5rem;
+  font-size: var(--fs-2xl);
   font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -2611,10 +2542,10 @@ html[data-theme='dark'] .pill-paid {
   width: 100%;
   text-align: left;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
   color: var(--text);
   cursor: pointer;
@@ -2634,7 +2565,7 @@ html[data-theme='dark'] .pill-paid {
   margin: 1.1rem 0 0.3rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--border);
-  font-size: 0.95rem;
+  font-size: var(--fs-base);
 }
 
 /* Auf dem Handy ist die Standard-Dateiauswahl sonst kaum zu treffen. */
@@ -2644,20 +2575,20 @@ html[data-theme='dark'] .pill-paid {
   margin-top: 0.5rem;
   padding: 0.55rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   border: 1px dashed var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
   color: var(--text);
 }
 
 .modal input[type='file']::file-selector-button {
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   margin-right: 0.6rem;
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--pre-bg);
   color: var(--text);
   cursor: pointer;
@@ -2686,7 +2617,7 @@ html[data-theme='dark'] .pill-paid {
   list-style: none;
   padding: 0;
   margin: 0.5rem 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 .own-invoice-list li {
@@ -2707,7 +2638,7 @@ html[data-theme='dark'] .pill-paid {
 }
 
 .suggestion-tx {
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   margin-bottom: 0.3rem;
 }
 
@@ -2738,7 +2669,7 @@ html[data-theme='dark'] .pill-paid {
   }
 
   .accounting-sum-value {
-    font-size: 1.75rem;
+    font-size: var(--fs-2xl);
   }
 
   .month-group {
@@ -2900,7 +2831,7 @@ html[data-theme='dark'] .pill-paid {
   font-weight: 600;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
   color: var(--text);
   width: 100%;
@@ -2914,10 +2845,10 @@ html[data-theme='dark'] .pill-paid {
 
 .company-field input {
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
   color: var(--text);
   width: 100%;
@@ -2954,11 +2885,11 @@ html[data-theme='dark'] .pill-paid {
 
 .signature-text {
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   line-height: 1.45;
   padding: 0.55rem 0.65rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
   color: var(--text);
   width: 100%;
@@ -2986,7 +2917,7 @@ html[data-theme='dark'] .pill-paid {
   gap: 0.5rem;
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
 }
 
@@ -2998,17 +2929,17 @@ html[data-theme='dark'] .pill-paid {
 .send-mail-form input[type='file'] {
   padding: 0.55rem;
   border: 1px dashed var(--border);
-  border-radius: 9px;
-  font-size: 0.85rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-md);
 }
 
 .send-mail-form input[type='file']::file-selector-button {
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   margin-right: 0.6rem;
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--pre-bg);
   color: var(--text);
   cursor: pointer;
@@ -3022,7 +2953,7 @@ html[data-theme='dark'] .pill-paid {
   gap: 0.4rem;
   flex-shrink: 0;
   padding: 0.45rem 0.85rem;
-  font-size: 0.875rem;
+  font-size: var(--fs-md);
   white-space: nowrap;
 }
 
@@ -3062,7 +2993,7 @@ html[data-theme='dark'] .pill-paid {
 /* Woher die Zusammenfassung stammt — unauffällig, aber nachlesbar. */
 .summary-source {
   margin: 0.2rem 0 0;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .mail-appointments {
@@ -3076,7 +3007,7 @@ html[data-theme='dark'] .pill-paid {
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
 }
 
@@ -3086,7 +3017,7 @@ html[data-theme='dark'] .pill-paid {
 
 .mail-appointment-kicker {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--muted);
@@ -3128,7 +3059,7 @@ html[data-theme='dark'] .pill-paid {
 .compose-signature-image img {
   max-width: 100%;
   max-height: 4.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: #fff;
 }
 
@@ -3136,21 +3067,21 @@ html[data-theme='dark'] .pill-paid {
   flex: 1 1 12rem;
   min-width: 0;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   padding: 0.45rem;
   border: 1px dashed var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
   color: var(--text);
 }
 
 .signature-image input[type='file']::file-selector-button {
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   margin-right: 0.6rem;
   padding: 0.3rem 0.65rem;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--pre-bg);
   color: var(--text);
   cursor: pointer;
@@ -3172,13 +3103,13 @@ html[data-theme='dark'] .pill-paid {
   max-width: 600px;
   padding: 0.7rem 0.8rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
 }
 
 .signature-preview-text {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   line-height: 1.5;
   color: var(--muted);
   white-space: pre-wrap;
@@ -3192,7 +3123,7 @@ html[data-theme='dark'] .pill-paid {
    oben würde die Vorschau zur Lüge machen. */
 .signature-preview-image img {
   max-height: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: #fff;
 }
 
@@ -3217,16 +3148,16 @@ html[data-theme='dark'] .pill-paid {
   gap: 0.25rem;
   padding: 0.2rem;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
 }
 
 .choice-row button {
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   padding: 0.32rem 0.6rem;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -3299,7 +3230,7 @@ html[data-theme='dark'] .pill-paid {
 
 .sent-view-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
 }
 
 .sent-view-loading {
@@ -3365,7 +3296,7 @@ html[data-theme='dark'] .pill-paid {
   margin: 0;
   min-width: 10.5rem;
   text-align: center;
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
   letter-spacing: -0.01em;
 }
 
@@ -3385,7 +3316,7 @@ html[data-theme='dark'] .pill-paid {
 
 .calendar-weekdays span {
   padding: 0.25rem 0.4rem;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -3404,7 +3335,7 @@ button.calendar-day {
   margin: 0;
   padding: 0.3rem 0.35rem;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--pre-bg);
   box-shadow: none;
   color: var(--text);
@@ -3435,7 +3366,7 @@ button.calendar-day--selected:hover:not(:disabled) {
   min-width: 1.5rem;
   padding: 0.05rem 0.3rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-align: center;
 }
@@ -3455,10 +3386,10 @@ button.calendar-day--selected:hover:not(:disabled) {
 .calendar-chip {
   display: block;
   padding: 0.05rem 0.3rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--text);
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
@@ -3471,7 +3402,7 @@ button.calendar-day--selected:hover:not(:disabled) {
 }
 
 .calendar-more {
-  font-size: 0.68rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   padding-left: 0.3rem;
 }
@@ -3486,7 +3417,7 @@ button.calendar-day--selected:hover:not(:disabled) {
 
 .calendar-agenda h3 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-base);
 }
 
 .calendar-agenda-head {
@@ -3515,7 +3446,7 @@ button.calendar-event {
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
   box-shadow: none;
   color: var(--text);
@@ -3526,7 +3457,7 @@ button.calendar-event {
 
 .calendar-event-when {
   flex: 0 0 6.5rem;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -3551,7 +3482,7 @@ button.calendar-upcoming-date {
   box-shadow: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -3585,7 +3516,7 @@ button.calendar-upcoming-date:hover:not(:disabled) {
 
 /* Schlägt `form.card input { font: inherit }`, sonst bleibt der Titel bei 0.85rem. */
 .calendar-event-sheet .calendar-title-field input {
-  font-size: 1.0625rem;
+  font-size: var(--fs-lg);
   font-weight: 600;
   min-height: 2.75rem;
 }
@@ -3615,7 +3546,7 @@ button.calendar-upcoming-date:hover:not(:disabled) {
 
 .calendar-reminders legend {
   padding: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
@@ -3633,7 +3564,7 @@ button.calendar-reminder-pick {
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--text);
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   font-weight: 500;
   box-shadow: none;
 }
@@ -3650,7 +3581,7 @@ button.calendar-reminder-pick.is-on {
   justify-content: space-between;
   gap: 0.5rem;
   margin-top: 0.45rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 .calendar-reminder-custom {
@@ -3672,7 +3603,7 @@ button.calendar-reminder-pick.is-on {
 .calendar-dialog textarea {
   font: inherit;
   padding: 0.5rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--text);
@@ -3684,7 +3615,7 @@ button.calendar-reminder-pick.is-on {
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.75rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 .calendar-when {
@@ -3707,7 +3638,7 @@ button.calendar-reminder-pick.is-on {
   margin: 0.75rem 0 0;
   padding: 0.5rem 0.65rem;
   border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--danger) 9%, transparent);
   line-height: 1.4;
 }
@@ -3722,7 +3653,7 @@ a.calendar-subscribe-go {
   display: block;
   margin-top: 0.75rem;
   padding: 0.6rem 0.8rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--accent);
   color: var(--accent-fg);
   font-weight: 600;
@@ -3806,7 +3737,7 @@ a.calendar-subscribe-go {
     height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--keyboard-inset, 0px));
     max-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--keyboard-inset, 0px));
     margin-bottom: var(--keyboard-inset, 0px);
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
   }
 
@@ -3819,7 +3750,7 @@ a.calendar-subscribe-go {
   }
 
   .calendar-event-sheet .calendar-title-field input {
-    font-size: 1.125rem;
+    font-size: var(--fs-lg);
     min-height: 3rem;
   }
 
@@ -3863,7 +3794,6 @@ a.calendar-subscribe-go {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  margin: 0.65rem 0 0.35rem;
 }
 
 .mail-actions .mail-action {
@@ -3872,20 +3802,19 @@ a.calendar-subscribe-go {
   gap: 0.4rem;
   min-height: 2.25rem;
   padding: 0 0.85rem;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--text);
-  font-size: 0.875rem;
-  font-weight: 550;
-  letter-spacing: -0.01em;
+  font-size: var(--fs-sm);
+  font-weight: 500;
   box-shadow: none;
   white-space: nowrap;
 }
 
 .mail-actions .mail-action:hover:not(:disabled) {
   filter: none;
-  background: var(--accent-soft);
+  background: var(--sunk);
 }
 
 .mail-actions .mail-action:focus-visible {
@@ -3905,8 +3834,6 @@ a.calendar-subscribe-go {
 }
 
 .mail-actions .mail-action--file {
-  color: var(--pill-fg);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   max-width: 100%;
   min-width: 0;
 }
@@ -3946,8 +3873,8 @@ a.calendar-subscribe-go {
   align-items: center;
   gap: 0.6rem;
   padding: 0.55rem 0.7rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-base);
   cursor: pointer;
   outline: none;
 }
@@ -3975,14 +3902,6 @@ a.calendar-subscribe-go {
   height: 1px;
   margin: 0.3rem 0.2rem;
   background: var(--border);
-}
-
-.summary-more {
-  display: block;
-  margin-top: 0.3rem;
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 600;
 }
 
 /* Rückmeldung nach „Erledigt", mit Rückgängig. */
@@ -4031,24 +3950,24 @@ a.calendar-subscribe-go {
 .toast-title {
   flex: 1;
   min-width: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   font-weight: 500;
 }
 
 .toast .toast-action {
   padding: 0.35rem 0.8rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: color-mix(in srgb, var(--accent) 55%, var(--bg));
   box-shadow: none;
-  font-size: 0.875rem;
+  font-size: var(--fs-md);
 }
 
 .toast .toast-close {
   width: 1.9rem;
   height: 1.9rem;
   padding: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: inherit;
   box-shadow: none;
@@ -4084,7 +4003,7 @@ a.calendar-subscribe-go {
 .mail-text-quoted {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 0.95rem;
+  font-size: var(--fs-base);
   line-height: 1.6;
 }
 
@@ -4093,7 +4012,7 @@ a.calendar-subscribe-go {
   padding-inline-start: 0.75rem;
   border-inline-start: 2px solid var(--border);
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--fs-md);
 }
 
 .mail-quote-toggle {
@@ -4102,11 +4021,11 @@ a.calendar-subscribe-go {
   gap: 0.5rem;
   margin-top: 0.6rem;
   padding: 0.25rem 0.5rem 0.25rem 0.25rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--muted);
   box-shadow: none;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
 }
 
@@ -4118,7 +4037,7 @@ a.calendar-subscribe-go {
 .mail-quote-dots {
   padding: 0 0.45rem;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.3;
@@ -4140,7 +4059,7 @@ a.calendar-subscribe-go {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 0.5rem 0.75rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
 }
 
 .compose-original summary {
@@ -4186,4 +4105,386 @@ a.calendar-subscribe-go {
 
 .compose-inline .modal-actions {
   margin-top: 0.4rem;
+}
+
+/* --- Posteingang: eine Mail pro Zeile, daneben die Leseansicht --- */
+
+.inbox-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  height: calc(100dvh - 8.5rem);
+  min-height: 520px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.inbox-list-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.inbox-list-col .toolbar {
+  margin: 0;
+  padding: 0.85rem 1rem 0.5rem;
+  gap: 0.5rem;
+}
+
+.inbox-list-col .search-row {
+  flex-wrap: nowrap;
+}
+
+.inbox-list-col .search-row .search {
+  min-width: 0;
+  border-color: transparent;
+  background: var(--sunk);
+}
+
+.inbox-list-col .mode-switch {
+  flex: none;
+  padding: 3px;
+  box-shadow: none;
+}
+
+.inbox-list-col .mode-switch button {
+  flex: none;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+}
+
+.filter-more > summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.filter-more-active {
+  color: var(--accent);
+  font-weight: 560;
+}
+
+.filter-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+}
+
+.inbox-tabs {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+button.inbox-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.6rem;
+  padding: 0 0.1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+button.inbox-tab:hover:not(:disabled) {
+  filter: none;
+  color: var(--text);
+}
+
+button.inbox-tab.active {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom-color: var(--text);
+}
+
+.inbox-tab-count {
+  font-size: var(--fs-xs);
+  font-weight: 450;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mail-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mail-rows > li[draggable='true'] {
+  cursor: grab;
+}
+
+button.mail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 430;
+  line-height: 1.45;
+  text-align: left;
+}
+
+button.mail-row:hover:not(:disabled) {
+  filter: none;
+  background: var(--sunk);
+}
+
+button.mail-row.selected {
+  background: color-mix(in srgb, var(--accent) 9%, var(--card));
+}
+
+button.mail-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.mail-row-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.4rem;
+  border-radius: 50%;
+}
+
+.mail-row.unread .mail-row-dot {
+  background: var(--accent);
+}
+
+.mail-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.mail-row-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mail-row-from {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 470;
+}
+
+.mail-row.unread .mail-row-from {
+  font-weight: 650;
+}
+
+.mail-row-chip {
+  flex: none;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--sunk);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mail-row-chip.warn {
+  color: var(--warn);
+}
+
+.mail-row-time {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mail-row-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.mail-row-subject {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.mail-row.unread .mail-row-subject {
+  font-weight: 620;
+}
+
+.inbox-list-col .empty-block {
+  padding: 2rem 1rem;
+}
+
+.kbd-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: auto 0 0;
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+kbd {
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.inbox-reader-col {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.mail-reader {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 1rem 2rem 2.5rem;
+}
+
+/* Die Zeilen bleiben lesbar kurz; nur die Aktionsleiste läuft durch. */
+.mail-reader > :not(.mail-actions) {
+  max-width: 720px;
+}
+
+.mail-reader .mail-actions {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -2rem;
+  padding: 0.5rem 2rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.mail-reader-head h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.25;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+
+.mail-reader-meta {
+  margin: 0.4rem 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.mail-reader-meta .email-from-line {
+  color: var(--text);
+  font-weight: 560;
+}
+
+.mail-summary {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--sunk);
+}
+
+.mail-summary p {
+  margin: 0;
+}
+
+.mail-summary-label {
+  margin-bottom: 0.2rem !important;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mail-summary-text {
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+
+.mail-summary .summary-source {
+  margin-top: 0.4rem;
+}
+
+.mail-reader .body-block {
+  font-size: var(--fs-base);
+  line-height: 1.65;
+}
+
+@media (max-width: 767px) {
+  .inbox-split {
+    display: block;
+    height: auto;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  .inbox-list-col {
+    border-right: 0;
+    overflow: visible;
+  }
+
+  .inbox-list-col .toolbar {
+    padding: 0 0 0.5rem;
+  }
+
+  .inbox-tabs {
+    padding: 0;
+  }
+
+  button.mail-row {
+    min-height: 4.5rem;
+    padding: 0.8rem 0.25rem 0.8rem 0;
+    font-size: var(--fs-base);
+  }
+
+  .inbox-split--reading .inbox-list-col {
+    display: none;
+  }
+
+  .reader-back {
+    margin-bottom: 0.25rem;
+  }
+
+  .mail-reader {
+    padding: 0 0 2rem;
+  }
+
+  .mail-reader .mail-actions {
+    margin: 0;
+    padding: 0.5rem 0;
+    background: var(--bg);
+  }
 }

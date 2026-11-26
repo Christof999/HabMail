@@ -328,8 +328,8 @@ export function showForegroundNotifications(): () => void {
       void navigator.serviceWorker.ready.then((reg) =>
         reg.showNotification(title, {
           body,
-          icon: '/favicon.svg',
-          badge: '/favicon.svg',
+          icon: '/icon-192.png',
+          badge: '/badge-96.png',
           tag: payload.data?.tag ?? 'habmail-neu',
         }),
       )

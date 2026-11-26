@@ -7601,5 +7601,17 @@
   "Ziehen Sie ein Projekt aus der Liste links in die Zelle von Mitarbeiter und Tag. Ihre Leute sehen ihre Einsätze in Werkbank Zeit unter „Mein Plan“. Mit dem Lager zeigt die Plantafel auch, welches Material noch fehlt.": "Povucite projekt s popisa s lijeve strane u ćeliju Zaposlenik i Dan. Vaši će ljudi vidjeti svoje misije u Werkbank Zeit pod “Moj plan”. Na planskoj ploči se uz inventar vidi i koji materijali još nedostaju.",
   "Zugewiesene Besichtigungen erscheinen sofort in Werkbank Zeit. Push setzt aktivierte Benachrichtigungen auf dem Mitarbeitergerät voraus.": "Dodijeljena gledanja pojavljuju se odmah u Werkbank Zeit. Push zahtijeva da obavijesti budu omogućene na uređaju zaposlenika.",
   "initWerkbank() wurde nicht aufgerufen.": "initWerkbank() nije pozvan.",
-  "je Lieferant und Nachbestellung per E-Mail – auch über Mörgel und den Autopiloten.": "po dobavljaču i ponavljanje narudžbi putem e-pošte – također putem Mörgel i autopilota."
+  "je Lieferant und Nachbestellung per E-Mail – auch über Mörgel und den Autopiloten.": "po dobavljaču i ponavljanje narudžbi putem e-pošte – također putem Mörgel i autopilota.",
+  "Suchen …": "Pretraži …",
+  "Frag die KI, z. B. Angebote von Mayer …": "Pitaj AI, npr. ponude od Mayera …",
+  " · aktiv": " · aktivan",
+  "Bereiche im Posteingang": "Dijelovi pristigle pošte",
+  "Wichtig": "Važno",
+  "Unterhaltungen": "Razgovori",
+  "wechseln": "promijeni",
+  "erledigt": "gotovo",
+  "antworten": "odgovori",
+  "neue Mail": "nova poruka",
+  "Kurz gesagt": "Ukratko",
+  "{0} Nachrichten im Verlauf": "{0} poruka u razgovoru"
 }

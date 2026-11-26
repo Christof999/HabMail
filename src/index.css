@@ -1,13 +1,15 @@
 @layer ui-sdk;
 
 /*
- * Design-Richtung: ruhige Premium-Mail-UI (inspiriert u. a. von Superhuman:
- * viel Weißraum, klare Typografie, dezente Schatten, violetter Akzent wie HabMail-Logo).
- * Umschaltung über html[data-theme].
+ * Grundlagen: warmes Papierweiß statt kühlem Grau, ein gedämpftes Violett als
+ * einziger Akzent, Flächen eher durch Linien als durch Schatten getrennt.
+ * Schrift und Ecken kennen nur die Stufen unten — App.css benutzt keine
+ * eigenen Werte mehr. Vorlage: Design-Mockup „HabMail Posteingang".
  */
 
 html {
   font-family:
+    'Inter Variable',
     'Inter',
     -apple-system,
     BlinkMacSystemFont,
@@ -15,89 +17,102 @@ html {
     Roboto,
     'Helvetica Neue',
     sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
   line-height: 1.5;
-  font-weight: 400;
+  font-weight: 430;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.875rem;
+  --fs-base: 0.9375rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.625rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
 }
 
 html[data-theme='light'],
 html[data-theme='system'] {
   color-scheme: light;
-  --text: #111111;
-  --muted: #5c5c5f;
-  --bg: #f9f9fa;
+  --text: #211f1b;
+  --muted: #66625c;
+  --bg: #f6f4f0;
   --card: #ffffff;
-  --border: rgba(15, 15, 20, 0.08);
+  --sunk: #f0ede7;
+  --border: rgba(33, 31, 27, 0.09);
   --input-bg: #ffffff;
-  --pre-bg: #f1f1f3;
-  /* Logo-Nähe (#863bff), für UI leicht gedämpft */
-  --accent: #6e3df5;
+  --pre-bg: #f0ede7;
+  --accent: #5b45b0;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(110, 61, 245, 0.12);
-  --danger: #e11d48;
-  --pill-bg: rgba(110, 61, 245, 0.1);
-  --pill-fg: #5a2fd4;
-  --shadow-sm: 0 1px 2px rgba(15, 15, 20, 0.04);
-  --shadow-card:
-    0 1px 2px rgba(15, 15, 20, 0.04), 0 8px 24px rgba(15, 15, 20, 0.06);
-  --radius-lg: 16px;
-  --radius-md: 12px;
-  --segmented-bg: rgba(15, 15, 20, 0.06);
+  --accent-soft: rgba(91, 69, 176, 0.1);
+  --danger: #c2272d;
+  --warn: #a4431b;
+  --pill-bg: #f0ede7;
+  --pill-fg: #211f1b;
+  --shadow-sm: 0 1px 2px rgba(33, 31, 27, 0.04);
+  --shadow-card: 0 1px 2px rgba(33, 31, 27, 0.04);
+  --segmented-bg: rgba(33, 31, 27, 0.06);
   --segmented-active: #ffffff;
-  --segmented-shadow:
-    0 1px 2px rgba(15, 15, 20, 0.06), 0 4px 12px rgba(15, 15, 20, 0.08);
-  --bar-separator: rgba(15, 15, 20, 0.08);
+  --segmented-shadow: 0 1px 2px rgba(33, 31, 27, 0.08);
+  --bar-separator: rgba(33, 31, 27, 0.09);
 }
 
 @media (prefers-color-scheme: dark) {
   html[data-theme='system'] {
     color-scheme: dark;
-    --text: #f4f4f5;
-    --muted: #a1a1a6;
-    --bg: #0c0c0e;
-    --card: #161618;
-    --border: rgba(255, 255, 255, 0.1);
-    --input-bg: #1e1e22;
-    --pre-bg: #1e1e22;
-    --accent: #a78bfa;
-    --accent-fg: #16161a;
-    --accent-soft: rgba(167, 139, 250, 0.18);
+    --text: #edeae4;
+    --muted: #a29e97;
+    --bg: #141311;
+    --card: #1b1a18;
+    --sunk: #262421;
+    --border: rgba(237, 234, 228, 0.1);
+    --input-bg: #23211e;
+    --pre-bg: #262421;
+    --accent: #a897f0;
+    --accent-fg: #17151f;
+    --accent-soft: rgba(168, 151, 240, 0.16);
     --danger: #fb7185;
-    --pill-bg: rgba(167, 139, 250, 0.16);
-    --pill-fg: #c4b5fd;
+    --warn: #f0a07a;
+    --pill-bg: #262421;
+    --pill-fg: #edeae4;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.45);
-    --segmented-bg: rgba(255, 255, 255, 0.08);
-    --segmented-active: #252528;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --segmented-bg: rgba(237, 234, 228, 0.08);
+    --segmented-active: #2a2825;
     --segmented-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
-    --bar-separator: rgba(255, 255, 255, 0.09);
+    --bar-separator: rgba(237, 234, 228, 0.1);
   }
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --text: #f4f4f5;
-  --muted: #a1a1a6;
-  --bg: #0c0c0e;
-  --card: #161618;
-  --border: rgba(255, 255, 255, 0.1);
-  --input-bg: #1e1e22;
-  --pre-bg: #1e1e22;
-  --accent: #a78bfa;
-  --accent-fg: #16161a;
-  --accent-soft: rgba(167, 139, 250, 0.18);
+  --text: #edeae4;
+  --muted: #a29e97;
+  --bg: #141311;
+  --card: #1b1a18;
+  --sunk: #262421;
+  --border: rgba(237, 234, 228, 0.1);
+  --input-bg: #23211e;
+  --pre-bg: #262421;
+  --accent: #a897f0;
+  --accent-fg: #17151f;
+  --accent-soft: rgba(168, 151, 240, 0.16);
   --danger: #fb7185;
-  --pill-bg: rgba(167, 139, 250, 0.16);
-  --pill-fg: #c4b5fd;
+  --warn: #f0a07a;
+  --pill-bg: #262421;
+  --pill-fg: #edeae4;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.45);
-  --segmented-bg: rgba(255, 255, 255, 0.08);
-  --segmented-active: #252528;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --segmented-bg: rgba(237, 234, 228, 0.08);
+  --segmented-active: #2a2825;
   --segmented-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
-  --bar-separator: rgba(255, 255, 255, 0.09);
+  --bar-separator: rgba(237, 234, 228, 0.1);
 }
 
 html {

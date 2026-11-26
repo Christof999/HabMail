@@ -31,7 +31,7 @@ function isDarkResolved(theme: ThemeMode): boolean {
 function applyMetaThemeColor(dark: boolean) {
   const el = document.getElementById('habmail-theme-color')
   if (el && 'content' in el) {
-    ;(el as HTMLMetaElement).content = dark ? '#161618' : '#f9f9fa'
+    ;(el as HTMLMetaElement).content = dark ? '#141311' : '#f6f4f0'
   }
 }
 
