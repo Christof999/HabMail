@@ -7613,5 +7613,7 @@
   "antworten": "reply",
   "neue Mail": "new email",
   "Kurz gesagt": "In short",
-  "{0} Nachrichten im Verlauf": "{0} messages in thread"
+  "{0} Nachrichten im Verlauf": "{0} messages in thread",
+  "Zusammenfassung samt einem Anhang": "Summary including one attachment",
+  "Zusammenfassung samt {0} Anhängen": "Summary including {0} attachments"
 }

@@ -4488,3 +4488,9 @@ kbd {
     background: var(--bg);
   }
 }
+
+.mail-text a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}

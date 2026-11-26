@@ -51,6 +51,10 @@ function toAttachments(message) {
           : String(attachment.filename ?? "anhang"),
       mimeType: String(attachment.contentType ?? "application/octet-stream"),
       size,
+      // Bindet das HTML die Datei als Bild ein (cid:), findet die App sie darüber.
+      ...(typeof attachment.contentId === "string" && attachment.contentId !== ""
+        ? { contentId: attachment.contentId }
+        : {}),
     };
 
     if (typeof attachment.omitted === "string") {

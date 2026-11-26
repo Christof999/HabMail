@@ -141,6 +141,7 @@ function normalizeOneAttachment(x: Record<string, unknown>): EmailAttachment {
   const size = pickNumber(x, ['size', 'groesse', 'größe', 'bytes'])
   const omitted = pickStr(x, ['omitted', 'weggelassen'])
   const dataKey = pickStr(x, ['dataKey'])
+  const contentId = pickStr(x, ['contentId', 'cid'])
   return {
     filename,
     mimeType,
@@ -148,6 +149,7 @@ function normalizeOneAttachment(x: Record<string, unknown>): EmailAttachment {
     ...(dataKey ? { dataKey } : {}),
     ...(size === undefined ? {} : { size }),
     ...(omitted ? { omitted } : {}),
+    ...(contentId ? { contentId } : {}),
   }
 }
 

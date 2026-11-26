@@ -195,7 +195,9 @@ export function MailReader({
           {head.hasAttachment && head.attachmentsAnalyzed !== undefined ? (
             <p className="muted small summary-source">
               {translateText(head.attachmentsAnalyzed > 0
-                ? tFormat("Zusammenfassung samt {0} Anhang{1}", head.attachmentsAnalyzed, head.attachmentsAnalyzed === 1 ? '' : 'ängen')
+                ? head.attachmentsAnalyzed === 1
+                  ? t("Zusammenfassung samt einem Anhang")
+                  : tFormat("Zusammenfassung samt {0} Anhängen", head.attachmentsAnalyzed)
                 : t("Zusammenfassung nur aus dem Mailtext — kein Anhang war lesbar."))}
             </p>
           ) : null}

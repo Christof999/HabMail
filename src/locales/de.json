@@ -7613,5 +7613,7 @@
   "antworten",
   "neue Mail",
   "Kurz gesagt",
-  "{0} Nachrichten im Verlauf"
+  "{0} Nachrichten im Verlauf",
+  "Zusammenfassung samt einem Anhang",
+  "Zusammenfassung samt {0} Anhängen"
 ]

@@ -7613,5 +7613,7 @@
   "antworten": "odgovori",
   "neue Mail": "nova poruka",
   "Kurz gesagt": "Ukratko",
-  "{0} Nachrichten im Verlauf": "{0} poruka u razgovoru"
+  "{0} Nachrichten im Verlauf": "{0} poruka u razgovoru",
+  "Zusammenfassung samt einem Anhang": "Sažetak uključuje jedan privitak",
+  "Zusammenfassung samt {0} Anhängen": "Sažetak uključuje {0} privitaka"
 }

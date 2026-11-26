@@ -1,11 +1,13 @@
 import { tFormat, t } from './i18n'
-import { translateText } from './languageSession'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { get, ref } from 'firebase/database'
 import { getFirebaseDb } from './firebase'
 import { splitMailText } from './mailText'
-import type { EmailRow } from './types'
+import { linkSegments } from './mailLinks'
+import { cidReferences, replaceCidSources, resolveCids } from './inlineImages'
+import { attachmentMimeType, loadAttachmentData } from './attachments'
+import type { EmailAttachment, EmailRow } from './types'
 
 type Props = {
   row: EmailRow
@@ -44,7 +46,7 @@ export function MailBody({ row, htmlRoot }: Props) {
     return html === null ? (
       <p className="muted small">{t('Lädt …')}</p>
     ) : (
-      <HtmlMail html={html} title={row.subject} />
+      <HtmlMail html={html} title={row.subject} attachments={row.attachments ?? []} />
     )
   }
   return <PlainMail text={row.originalBody} />
@@ -57,7 +59,7 @@ function PlainMail({ text }: { text: string }) {
 
   return (
     <div className="mail-text">
-      <div className="mail-text-main">{translateText(main || '—')}</div>
+      <div className="mail-text-main"><LinkedText text={main || '—'} /></div>
       {quoted === '' ? null : (
         <>
           <button
@@ -73,11 +75,92 @@ function PlainMail({ text }: { text: string }) {
               ? t('Verlauf ausblenden')
               : tFormat('Verlauf anzeigen ({0} Zeilen)', quotedLines)}
           </button>
-          {showQuoted ? <div className="mail-text-quoted">{translateText(quoted)}</div> : null}
+          {showQuoted ? <div className="mail-text-quoted"><LinkedText text={quoted} /></div> : null}
         </>
       )}
     </div>
   )
+}
+
+/** Klartext mit anklickbaren Web- und Mailadressen. */
+function LinkedText({ text }: { text: string }) {
+  const segments = useMemo(() => linkSegments(text), [text])
+  return (
+    <>
+      {segments.map((s, i) =>
+        s.href === undefined ? (
+          s.text
+        ) : (
+          <a key={i} href={s.href} target="_blank" rel="noopener noreferrer">
+            {s.text}
+          </a>
+        ),
+      )}
+    </>
+  )
+}
+
+/**
+ * Freistehende Adressen im HTML-Text zu Links machen. Was schon in einem
+ * Link, einem Skript- oder Stilblock steht, bleibt unberührt.
+ */
+function linkifyHtmlText(body: HTMLElement) {
+  const doc = body.ownerDocument
+  const walker = doc.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) =>
+      node.parentElement?.closest('a, script, style, textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  })
+  const texts: Text[] = []
+  for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) texts.push(n as Text)
+  for (const node of texts) {
+    const segments = linkSegments(node.data)
+    if (!segments.some((s) => s.href !== undefined)) continue
+    const fragment = doc.createDocumentFragment()
+    for (const s of segments) {
+      if (s.href === undefined) {
+        fragment.append(s.text)
+        continue
+      }
+      const a = doc.createElement('a')
+      a.href = s.href
+      a.rel = 'noopener noreferrer'
+      a.textContent = s.text
+      fragment.append(a)
+    }
+    node.replaceWith(fragment)
+  }
+}
+
+/**
+ * Inline-Bilder (`cid:`) aus den Anhängen laden, als data:-Adressen —
+ * der Rahmen lässt nur die zu. Was sich nicht laden lässt, bleibt leer
+ * statt den Rest aufzuhalten.
+ */
+function useInlineImages(html: string, attachments: readonly EmailAttachment[]) {
+  const [urls, setUrls] = useState<ReadonlyMap<string, string>>(new Map())
+  useEffect(() => {
+    const wanted = [...resolveCids(cidReferences(html), attachments)].map(([cid, index]) => ({
+      cid,
+      attachment: attachments[index],
+    }))
+    if (wanted.length === 0) return
+    let active = true
+    void Promise.all(
+      wanted.map(({ cid, attachment }) =>
+        loadAttachmentData(attachment).then(
+          (data) => [cid, `data:${attachmentMimeType(attachment)};base64,${data}`] as const,
+          () => null,
+        ),
+      ),
+    ).then((pairs) => {
+      if (!active) return
+      setUrls(new Map(pairs.filter((p) => p !== null)))
+    })
+    return () => {
+      active = false
+    }
+  }, [html, attachments])
+  return urls
 }
 
 /*
@@ -96,8 +179,17 @@ const QUOTE_SELECTORS = [
   '.yahoo_quoted',
 ]
 
-function HtmlMail({ html, title }: { html: string; title: string }) {
+function HtmlMail({
+  html,
+  title,
+  attachments,
+}: {
+  html: string
+  title: string
+  attachments: readonly EmailAttachment[]
+}) {
   const frame = useRef<HTMLIFrameElement>(null)
+  const inlineUrls = useInlineImages(html, attachments)
   const [height, setHeight] = useState(120)
   const [remoteImages, setRemoteImages] = useState(false)
   const [showQuoted, setShowQuoted] = useState(false)
@@ -118,8 +210,8 @@ img{max-width:100%;height:auto}
 table{max-width:100%!important}
 a{color:#5a2fd4}
 ${hideQuotes}
-</style></head><body>${html}</body></html>`
-  }, [html, remoteImages, showQuoted])
+</style></head><body>${replaceCidSources(html, inlineUrls)}</body></html>`
+  }, [html, remoteImages, showQuoted, inlineUrls])
 
   useEffect(() => {
     const el = frame.current
@@ -128,6 +220,7 @@ ${hideQuotes}
     const onLoad = () => {
       const body = el.contentDocument?.body
       if (!body) return
+      linkifyHtmlText(body)
       const measure = () => setHeight(Math.max(60, body.scrollHeight + 8))
       measure()
       observer?.disconnect()

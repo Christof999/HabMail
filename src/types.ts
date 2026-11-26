@@ -13,6 +13,8 @@ export type EmailAttachment = {
   size?: number
   /** Warum der Inhalt fehlt — z.B. weil die Datei zu groß für den Transport war. */
   omitted?: string
+  /** Content-ID, falls das HTML der Mail die Datei als Bild einbindet (`cid:`). */
+  contentId?: string
 }
 
 /**

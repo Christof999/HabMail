@@ -51,7 +51,7 @@ const MAIL = {
   attachments: [
     { filename: "rechnung.pdf", contentType: "application/pdf", size: 5, contentBase64: "JVBERi0=" },
     { filename: "riesig.pdf", contentType: "application/pdf", size: 9_000_000, contentBase64: "AAAA" },
-    { filename: "foto.jpg", contentType: "image/jpeg", size: 6, contentBase64: "/9j/4AAQ" },
+    { filename: "foto.jpg", contentType: "image/jpeg", size: 6, contentBase64: "/9j/4AAQ", contentId: "logo-1@muster" },
   ],
 };
 
@@ -129,4 +129,12 @@ test("gesendete Mails lagern ihre Anhänge ebenfalls aus", async () => {
 
   assert.equal(data.get(`users/user/sentEmails/${key}`).attachments[0].dataKey, "0");
   assert.equal(data.get(`users/user/attachmentData/sentEmails/${key}`)[0], "JVBERi0=");
+});
+
+test("die Content-ID eines eingebetteten Bildes bleibt erhalten", async () => {
+  const { store, data } = setup();
+  await store.storeMessage("user", "box", MAIL, ANALYSIS);
+  const record = data.get(`users/user/emails/${store.recordKey("box", MAIL)}`);
+  assert.equal(record.attachments[2].contentId, "logo-1@muster");
+  assert.equal(record.attachments[0].contentId, undefined);
 });

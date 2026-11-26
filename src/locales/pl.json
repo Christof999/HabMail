@@ -7613,5 +7613,7 @@
   "antworten": "odpowiedz",
   "neue Mail": "nowa wiadomość",
   "Kurz gesagt": "W skrócie",
-  "{0} Nachrichten im Verlauf": "{0} wiadomości w wątku"
+  "{0} Nachrichten im Verlauf": "{0} wiadomości w wątku",
+  "Zusammenfassung samt einem Anhang": "Podsumowanie obejmuje jeden załącznik",
+  "Zusammenfassung samt {0} Anhängen": "Podsumowanie obejmuje {0} załączników"
 }
