@@ -214,7 +214,7 @@ export function MailReader({
               <h3>{t("Verlauf (")}{translateText(thread.membersAsc.length)}{t(" Nachrichten)")}</h3>
               <p className="muted small thread-hint">{t("Zusammengefasst nach gleichem Kernthema im Betreff (ohne Re:/Fwd:/AW: usw.).")}</p>
               <ol className="thread-timeline">
-                {thread.membersAsc.map((r) => {
+                {thread.membersDesc.map((r) => {
                   const fl = fromLineForRow(r)
                   return (
                     <li key={r.id} className="thread-msg">
