@@ -3,6 +3,7 @@ import { tFormat, t } from './i18n'
 import { translateText } from './languageSession'
 
 import {
+  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -16,7 +17,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth'
-import { onValue, push, ref, update } from 'firebase/database'
+import { get, onValue, push, ref, update } from 'firebase/database'
 import { getFirebaseAuth, getFirebaseDb } from './firebase'
 import { parseEmailsTree } from './normalizeEmail'
 import {
@@ -82,6 +83,16 @@ import AccountingView from './AccountingView'
 import CalendarView, { type CalendarDraft } from './CalendarView'
 import { MailReader, MailRow } from './MailReader'
 import { INBOX_TABS, INBOX_TAB_LABELS, inboxTabOf, type InboxTab } from './inboxTabs'
+import {
+  ARCHIVE_FOLDER_NAME,
+  dayKey,
+  findArchiveFolder,
+  isCarriedOver,
+  planDayStart,
+  startOfDay,
+  threadWrittenAt,
+} from './dayStart'
+import { DayHero } from './DayHero'
 import { watchEvents, type CalendarEvent } from './calendar'
 import UserSettings from './UserSettings'
 import { whoAmI } from './usersApi'
@@ -408,6 +419,93 @@ export default function App() {
     )
   }, [ownerId, postBlocked, configError, foldersPath])
 
+  // Neuer Tag, leerer Posteingang: beim ersten Öffnen des Tages — und wenn
+  // die App über Mitternacht offen war, beim Zurückkehren — wird abgelegt,
+  // was von früher noch herumsteht. Gemerkt je Gerät; ein zweites Gerät
+  // findet danach einfach nichts mehr zu tun.
+  useEffect(() => {
+    if (!ownerId || postBlocked || configError) return
+    const markerKey = `habmail:dayStart:${ownerId}`
+    let running = false
+
+    async function tidyUp() {
+      const today = dayKey(Date.now())
+      let done: string | null = null
+      try {
+        done = localStorage.getItem(markerKey)
+      } catch {
+        // Ohne Speicher wird eben bei jedem Öffnen nachgesehen — das Ergebnis ist dasselbe.
+      }
+      if (running || done === today) return
+      running = true
+      // Vorher merken: Schlägt es fehl (etwa ohne Schreibrecht), steht die
+      // Meldung einmal da und nicht bei jedem Zurückkehren in den Tab.
+      try {
+        localStorage.setItem(markerKey, today)
+      } catch {
+        /* siehe oben */
+      }
+      try {
+        const db = getFirebaseDb()
+        const [mailSnap, folderSnap] = await Promise.all([
+          get(ref(db, emailsPath)),
+          get(ref(db, foldersPath)),
+        ])
+        const all = parseEmailsTree(mailSnap.val(), attachmentsPath)
+        const existing = parseMailFoldersTree(folderSnap.val())
+        const moves = planDayStart(buildThreadsForKeys(all, allThreadKeys(all)), existing, Date.now())
+        if (moves.length > 0) {
+          let archiveId = findArchiveFolder(existing)?.id
+          if (archiveId === undefined && moves.some((m) => m.folderId === null)) {
+            const created = await push(ref(db, foldersPath), {
+              name: ARCHIVE_FOLDER_NAME,
+              parentId: null,
+              createdAt: Date.now(),
+              createdBy: 'tagesstart',
+            })
+            archiveId = created.key ?? undefined
+          }
+          const byId = new Map(all.map((r) => [r.id, r]))
+          const before: Record<string, unknown> = {}
+          const after: Record<string, unknown> = {}
+          for (const move of moves) {
+            for (const id of move.rowIds) {
+              const path = rtdbEmailFieldPath(emailsPath, id, 'folderId')
+              before[path] = byId.get(id)?.folderId ?? null
+              after[path] = move.folderId ?? archiveId ?? null
+            }
+          }
+          await update(ref(db), after)
+          toaster(
+            tFormat(
+              moves.length === 1
+                ? 'Neuer Tag: {0} Unterhaltung abgelegt'
+                : 'Neuer Tag: {0} Unterhaltungen abgelegt',
+              moves.length,
+            ),
+            {
+              duration: 8000,
+              action: { label: t('Rückgängig'), onAction: () => update(ref(db), before) },
+            },
+          )
+        }
+      } catch (e) {
+        setFolderActionError(
+          e instanceof Error ? e.message : 'Der Posteingang konnte nicht aufgeräumt werden',
+        )
+      } finally {
+        running = false
+      }
+    }
+
+    void tidyUp()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void tidyUp()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [ownerId, postBlocked, configError, emailsPath, foldersPath, attachmentsPath, toaster])
+
   useEffect(() => {
     if (!user) {
       setSavedFilters([])
@@ -623,13 +721,32 @@ export default function App() {
     return counts
   }, [folderThreads])
 
-  const browsedThreads = useMemo(
-    () =>
-      showInboxTabs
-        ? folderThreads.filter((th) => inboxTabOf(th.membersDesc[0].categoryId) === inboxTab)
-        : folderThreads,
-    [folderThreads, showInboxTabs, inboxTab],
-  )
+  // Im Posteingang steht oben, was heute kam; darunter, was von früher noch
+  // offen ist. Die Tastatur läuft in derselben Reihenfolge.
+  const todayStart = startOfDay(listNow)
+  const browsedThreads = useMemo(() => {
+    if (!showInboxTabs) return folderThreads
+    const inTab = folderThreads.filter((th) => inboxTabOf(th.membersDesc[0].categoryId) === inboxTab)
+    return [
+      ...inTab.filter((th) => threadWrittenAt(th) >= todayStart),
+      ...inTab.filter((th) => threadWrittenAt(th) < todayStart),
+    ]
+  }, [folderThreads, showInboxTabs, inboxTab, todayStart])
+
+  const firstOlderIndex = showInboxTabs
+    ? browsedThreads.findIndex((th) => threadWrittenAt(th) < todayStart)
+    : -1
+  const olderAllOpen =
+    firstOlderIndex !== -1 &&
+    browsedThreads.slice(firstOlderIndex).every((th) => isCarriedOver(th, listNow))
+
+  const dayStats = useMemo(() => {
+    const inbox = displayThreads.filter((th) => !threadHeadFolderId(th))
+    return {
+      fresh: inbox.filter((th) => threadWrittenAt(th) >= todayStart).length,
+      open: inbox.filter((th) => isCarriedOver(th, listNow)).length,
+    }
+  }, [displayThreads, todayStart, listNow])
 
   const selectedIndex = (() => {
     if (browsedThreads.length === 0) return -1
@@ -1390,6 +1507,14 @@ export default function App() {
         />
       ) : (
       <>
+      {!(isCompactLayout && selectedThread) ? (
+        <DayHero
+          now={listNow}
+          fresh={dayStats.fresh}
+          open={dayStats.open}
+          showSummary={selectedFolderId === null && !isSearchActive && rows.length > 0}
+        />
+      ) : null}
       <div className={`inbox-split${selectedThread ? ' inbox-split--reading' : ''}`}>
       <div className="inbox-list-col">
       <section className="toolbar">
@@ -1632,8 +1757,23 @@ export default function App() {
             thread.membersAsc.map((r) => r.id),
           )
           return (
+            <Fragment key={key}>
+            {index === 0 && firstOlderIndex > 0 ? (
+              <li className="mail-section" aria-hidden>{t("Heute")}</li>
+            ) : null}
+            {index === firstOlderIndex ? (
+              <li className="mail-section mail-section--older">
+                {olderAllOpen ? (
+                  <>
+                    <span className="mail-section-title">{t("Noch offen")}</span>
+                    <span className="mail-section-hint">{t("Ungelesen und wichtig – bleibt hier, bis du es erledigst.")}</span>
+                  </>
+                ) : (
+                  <span className="mail-section-title">{t("Von früher")}</span>
+                )}
+              </li>
+            ) : null}
             <li
-              key={key}
               data-thread-key={key}
               draggable={!isCompactLayout && moveBusyKey !== key}
               onDragStart={(e) => {
@@ -1655,6 +1795,7 @@ export default function App() {
                 onOpen={() => openThread(index)}
               />
             </li>
+            </Fragment>
           )
         })}
       </ul>
@@ -1680,6 +1821,11 @@ export default function App() {
                 </li>
               </ul>
             </>
+          ) : showInboxTabs && rows.length > 0 ? (
+            <div className="meadow-empty">
+              <p className="meadow-empty-title">{t("Alles erledigt.")}</p>
+              <p>{t("Neue Mails erscheinen hier, sobald sie ankommen.")}</p>
+            </div>
           ) : !isSearchActive && rows.length > 0 ? (
             <p>{t("So leer hier …")}</p>
           ) : (

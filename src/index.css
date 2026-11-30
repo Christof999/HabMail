@@ -61,6 +61,20 @@ html[data-theme='system'] {
   --segmented-active: #ffffff;
   --segmented-shadow: 0 1px 2px rgba(33, 31, 27, 0.08);
   --bar-separator: rgba(33, 31, 27, 0.09);
+  --backdrop: url('/bg/meadow-light.webp');
+  --backdrop-portrait: url('/bg/meadow-light-portrait.webp');
+  --backdrop-scrim: linear-gradient(180deg, rgba(250, 247, 240, 0.12), rgba(250, 247, 240, 0.32));
+  --glass: rgba(255, 255, 255, 0.6);
+  --glass-hover: rgba(255, 255, 255, 0.74);
+  --glass-strong: rgba(255, 255, 255, 0.84);
+  --glass-rim: rgba(255, 255, 255, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --glass-shade: rgba(33, 31, 27, 0.05);
+  --glass-shadow: 0 10px 28px -14px rgba(46, 58, 38, 0.32), 0 1px 2px rgba(33, 31, 27, 0.05);
+  --on-image: #1d261c;
+  --on-image-muted: rgba(29, 38, 28, 0.7);
+  --on-image-glow: 0 0 18px rgba(255, 252, 245, 0.85);
+  --open-tint: rgba(214, 140, 40, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -87,6 +101,20 @@ html[data-theme='system'] {
     --segmented-active: #2a2825;
     --segmented-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
     --bar-separator: rgba(237, 234, 228, 0.1);
+    --backdrop: url('/bg/meadow-dark.webp');
+    --backdrop-portrait: url('/bg/meadow-dark-portrait.webp');
+    --backdrop-scrim: linear-gradient(180deg, rgba(6, 12, 18, 0.1), rgba(6, 12, 18, 0.42));
+    --glass: rgba(24, 32, 38, 0.52);
+    --glass-hover: rgba(34, 44, 52, 0.62);
+    --glass-strong: rgba(20, 26, 31, 0.84);
+    --glass-rim: rgba(255, 255, 255, 0.09);
+    --glass-edge: rgba(255, 255, 255, 0.16);
+    --glass-shade: rgba(0, 0, 0, 0.28);
+    --glass-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --on-image: #eef2ef;
+    --on-image-muted: rgba(238, 242, 239, 0.72);
+    --on-image-glow: 0 0 18px rgba(4, 10, 16, 0.75);
+    --open-tint: rgba(240, 160, 90, 0.16);
   }
 }
 
@@ -113,6 +141,20 @@ html[data-theme='dark'] {
   --segmented-active: #2a2825;
   --segmented-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
   --bar-separator: rgba(237, 234, 228, 0.1);
+  --backdrop: url('/bg/meadow-dark.webp');
+  --backdrop-portrait: url('/bg/meadow-dark-portrait.webp');
+  --backdrop-scrim: linear-gradient(180deg, rgba(6, 12, 18, 0.1), rgba(6, 12, 18, 0.42));
+  --glass: rgba(24, 32, 38, 0.52);
+  --glass-hover: rgba(34, 44, 52, 0.62);
+  --glass-strong: rgba(20, 26, 31, 0.84);
+  --glass-rim: rgba(255, 255, 255, 0.09);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-shade: rgba(0, 0, 0, 0.28);
+  --glass-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --on-image: #eef2ef;
+  --on-image-muted: rgba(238, 242, 239, 0.72);
+  --on-image-glow: 0 0 18px rgba(4, 10, 16, 0.75);
+  --open-tint: rgba(240, 160, 90, 0.16);
 }
 
 html {
@@ -129,7 +171,32 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   color: var(--text);
-  background-color: var(--bg);
+  /* Durchsichtig, damit das Bild darunter zu sehen ist; die Farbe trägt html. */
+  background-color: transparent;
+}
+
+/*
+ * Das Hintergrundbild: eine Wiese im Morgennebel, nachts zur blauen Stunde.
+ * Fest stehend, damit beim Scrollen nur die Glasflächen wandern.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--backdrop-scrim),
+    var(--backdrop) center 62% / cover no-repeat,
+    var(--bg);
+}
+
+@media (max-aspect-ratio: 4/5) {
+  body::before {
+    background:
+      var(--backdrop-scrim),
+      var(--backdrop-portrait) center / cover no-repeat,
+      var(--bg);
+  }
 }
 
 #root {

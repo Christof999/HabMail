@@ -4494,3 +4494,335 @@ kbd {
   text-underline-offset: 2px;
   overflow-wrap: anywhere;
 }
+
+/* --- Glas über der Wiese ---
+ *
+ * Die Flächen sind Glas nach Apples Vorbild: stark weichgezeichnet und etwas
+ * satter als das, was darunter liegt, oben eine helle Lichtkante, unten ein
+ * Hauch Schatten. Lesbarkeit geht vor: Je mehr Text auf einer Fläche steht,
+ * desto weniger durchsichtig ist sie — Zeilen halb, Leseansicht fast deckend.
+ * Wer in den Systemeinstellungen weniger Transparenz will, bekommt deckende
+ * Flächen ohne Unschärfe (ganz unten).
+ */
+
+.bar--app,
+.app-body:not(.app-body--compact) .folder-sidebar,
+.inbox-list-col .toolbar,
+.inbox-tabs,
+button.mail-row,
+.mail-section--older,
+.meadow-empty,
+.inbox-reader-col,
+.shell.narrow > form.card {
+  border: 1px solid var(--glass-rim);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    inset 0 -1px 0 var(--glass-shade),
+    var(--glass-shadow);
+}
+
+.bar--app {
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  border-radius: 22px;
+}
+
+.bar--app .segmented {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: none;
+}
+
+.app-body:not(.app-body--compact) .folder-sidebar {
+  border-radius: 22px;
+  top: 1.25rem;
+}
+
+/* Der Tageskopf steht ohne Fläche auf dem Bild. */
+.day-hero {
+  padding: 0.35rem 0.4rem 1.1rem;
+  color: var(--on-image);
+  text-shadow: var(--on-image-glow);
+}
+
+.day-hero p,
+.day-hero h2 {
+  margin: 0;
+}
+
+.day-hero-date {
+  font-size: var(--fs-sm);
+  font-weight: 560;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-image-muted);
+}
+
+.day-hero-greeting {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.day-hero-summary {
+  margin-top: 0.3rem !important;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--on-image-muted);
+}
+
+/* Liste und Leseansicht sind zwei freistehende Flächen statt einer Karte. */
+.inbox-split {
+  gap: 1rem;
+  height: calc(100dvh - 15rem);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.inbox-list-col {
+  gap: 0.5rem;
+  border-right: 0;
+  /* Platz für die Schatten der Zeilen, sonst schneidet der Rand sie ab. */
+  padding: 0 0.4rem 0.75rem;
+  margin: 0 -0.4rem;
+}
+
+.inbox-list-col .toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 0.7rem 0.75rem 0.55rem;
+  border-radius: 18px;
+}
+
+.inbox-list-col .search-row .search {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.inbox-list-col .mode-switch {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.inbox-tabs {
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+}
+
+button.inbox-tab {
+  flex: 1;
+  justify-content: center;
+  height: 2.1rem;
+  border: 0;
+  border-radius: 10px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+button.inbox-tab.active {
+  border: 0;
+  background: var(--glass-strong);
+  box-shadow: inset 0 1px 0 var(--glass-edge), 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.mail-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+button.mail-row {
+  padding: 0.75rem 0.95rem 0.75rem 0.7rem;
+  border-radius: 18px;
+  transition:
+    background-color 180ms ease,
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 220ms ease;
+}
+
+button.mail-row:hover:not(:disabled) {
+  background: var(--glass-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.mail-row:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+button.mail-row:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+button.mail-row.selected {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--glass-rim));
+  background: color-mix(in srgb, var(--accent) 12%, var(--glass-strong));
+}
+
+button.mail-row:focus-visible {
+  outline-offset: 2px;
+}
+
+.mail-row-chip {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+/* Abschnitte zwischen den Zeilen: „Heute" und „Noch offen". */
+.mail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.55rem 0.5rem 0.1rem;
+  font-size: var(--fs-xs);
+  font-weight: 620;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-image);
+  text-shadow: var(--on-image-glow);
+}
+
+.mail-section--older {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 14px;
+  background: linear-gradient(var(--open-tint), var(--open-tint)), var(--glass);
+  text-shadow: none;
+  color: var(--text);
+}
+
+.mail-section-hint {
+  font-size: var(--fs-sm);
+  font-weight: 450;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.meadow-empty {
+  padding: 1.5rem 1.25rem;
+  border-radius: 18px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.meadow-empty p {
+  margin: 0;
+}
+
+.meadow-empty-title {
+  margin-bottom: 0.25rem !important;
+  font-size: var(--fs-lg);
+  font-weight: 620;
+  color: var(--text);
+}
+
+.inbox-list-col .empty-block {
+  padding: 0.25rem 0;
+}
+
+/* Unten über dem Gras wäre blanker Text kaum zu lesen — deshalb ein kleines Glasschild. */
+.kbd-hints {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--glass-rim);
+  border-radius: 999px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.inbox-list-col,
+.inbox-reader-col {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent;
+}
+
+/* Die Leseansicht trägt am meisten Text, also das dichteste Glas. */
+.inbox-reader-col {
+  border-radius: 22px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+}
+
+.mail-reader .mail-actions {
+  border-bottom-color: var(--border);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.shell.narrow > form.card {
+  border-radius: 22px;
+}
+
+@media (max-width: 767px) {
+  .bar--app.bar--compact {
+    padding: 0.6rem 0.7rem;
+    border-bottom-color: var(--glass-rim);
+  }
+
+  .day-hero {
+    padding: 0 0.25rem 0.85rem;
+  }
+
+  .inbox-split {
+    height: auto;
+  }
+
+  .inbox-list-col {
+    margin: 0;
+    padding: 0;
+  }
+
+  .inbox-list-col .toolbar {
+    position: static;
+    padding: 0.65rem 0.7rem 0.5rem;
+  }
+
+  button.mail-row {
+    padding: 0.8rem 0.9rem 0.8rem 0.65rem;
+  }
+
+  .inbox-reader-col {
+    padding: 0 1rem;
+    border-radius: 20px;
+  }
+
+  .mail-reader .mail-actions {
+    margin: 0 -1rem;
+    padding: 0.5rem 1rem;
+    background: var(--glass-strong);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bar--app,
+  .app-body:not(.app-body--compact) .folder-sidebar,
+  .inbox-list-col .toolbar,
+  .inbox-tabs,
+  button.mail-row,
+  .mail-section--older,
+  .meadow-empty,
+  .inbox-reader-col,
+  .shell.narrow > form.card,
+  .mail-reader .mail-actions {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Auch die Anmeldung steht auf der Wiese. */
+.shell.narrow > .top {
+  color: var(--on-image);
+  text-shadow: var(--on-image-glow);
+}
+
+.shell.narrow > .top .muted {
+  color: var(--on-image-muted);
+}

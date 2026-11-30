@@ -7615,5 +7615,18 @@
   "Kurz gesagt": "In short",
   "{0} Nachrichten im Verlauf": "{0} messages in thread",
   "Zusammenfassung samt einem Anhang": "Summary including one attachment",
-  "Zusammenfassung samt {0} Anhängen": "Summary including {0} attachments"
+  "Zusammenfassung samt {0} Anhängen": "Summary including {0} attachments",
+  "Gute Nacht": "Good night",
+  "Guten Tag": "Good afternoon",
+  "{0} neue Unterhaltung heute": "{0} new conversation today",
+  "{0} neue Unterhaltungen heute": "{0} new conversations today",
+  "{0} noch offen": "{0} still open",
+  "Grüne Wiese – nichts Neues im Posteingang.": "A clean slate – nothing new in the inbox.",
+  "Noch offen": "Still open",
+  "Ungelesen und wichtig – bleibt hier, bis du es erledigst.": "Unread and important – stays here until you deal with it.",
+  "Von früher": "Earlier",
+  "Alles erledigt.": "All done.",
+  "Neue Mails erscheinen hier, sobald sie ankommen.": "New mail appears here as soon as it arrives.",
+  "Neuer Tag: {0} Unterhaltung abgelegt": "New day: {0} conversation filed away",
+  "Neuer Tag: {0} Unterhaltungen abgelegt": "New day: {0} conversations filed away"
 }

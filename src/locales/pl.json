@@ -7615,5 +7615,18 @@
   "Kurz gesagt": "W skrócie",
   "{0} Nachrichten im Verlauf": "{0} wiadomości w wątku",
   "Zusammenfassung samt einem Anhang": "Podsumowanie obejmuje jeden załącznik",
-  "Zusammenfassung samt {0} Anhängen": "Podsumowanie obejmuje {0} załączników"
+  "Zusammenfassung samt {0} Anhängen": "Podsumowanie obejmuje {0} załączników",
+  "Gute Nacht": "Dobranoc",
+  "Guten Tag": "Dzień dobry",
+  "{0} neue Unterhaltung heute": "{0} nowa rozmowa dzisiaj",
+  "{0} neue Unterhaltungen heute": "Nowe rozmowy dzisiaj: {0}",
+  "{0} noch offen": "Nadal otwarte: {0}",
+  "Grüne Wiese – nichts Neues im Posteingang.": "Czysta karta – nic nowego w skrzynce.",
+  "Noch offen": "Nadal otwarte",
+  "Ungelesen und wichtig – bleibt hier, bis du es erledigst.": "Nieprzeczytane i ważne – zostaje tutaj, dopóki się tym nie zajmiesz.",
+  "Von früher": "Wcześniej",
+  "Alles erledigt.": "Wszystko załatwione.",
+  "Neue Mails erscheinen hier, sobald sie ankommen.": "Nowe wiadomości pojawią się tutaj, gdy tylko dotrą.",
+  "Neuer Tag: {0} Unterhaltung abgelegt": "Nowy dzień: odłożono rozmowy: {0}",
+  "Neuer Tag: {0} Unterhaltungen abgelegt": "Nowy dzień: odłożono rozmowy: {0}"
 }
