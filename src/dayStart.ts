@@ -100,3 +100,22 @@ export function findArchiveFolder(folders: MailFolder[]): MailFolder | undefined
   const name = ARCHIVE_FOLDER_NAME.toLowerCase()
   return folders.find((f) => f.parentId === null && f.name.trim().toLowerCase() === name)
 }
+
+/** Adressen, die zu einem Büro gehören statt zu einem Menschen. */
+const SHARED_MAILBOXES = new Set([
+  'admin', 'buchhaltung', 'buero', 'büro', 'hallo', 'hello', 'info', 'kontakt', 'mail',
+  'office', 'post', 'rechnung', 'service', 'support', 'team', 'verwaltung',
+])
+
+/**
+ * Wie die Begrüßung jemanden anspricht: mit dem hinterlegten Namen, sonst mit
+ * dem Vornamen aus der Adresse. Bei „info@…" lieber gar nicht als „Guten
+ * Morgen, Info".
+ */
+export function greetingName(displayName: string | null | undefined, email: string | null | undefined): string | null {
+  const fromProfile = displayName?.trim().split(/\s+/)[0] ?? ''
+  if (fromProfile !== '') return fromProfile
+  const local = (email ?? '').split('@')[0].split(/[._-]/)[0].toLowerCase()
+  if (!/^\p{L}{2,}$/u.test(local) || SHARED_MAILBOXES.has(local)) return null
+  return local.charAt(0).toUpperCase() + local.slice(1)
+}

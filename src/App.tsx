@@ -87,12 +87,14 @@ import {
   ARCHIVE_FOLDER_NAME,
   dayKey,
   findArchiveFolder,
+  greetingName,
   isCarriedOver,
   planDayStart,
   startOfDay,
   threadWrittenAt,
 } from './dayStart'
 import { DayHero } from './DayHero'
+import { MorningScreen } from './MorningScreen'
 import { watchEvents, type CalendarEvent } from './calendar'
 import UserSettings from './UserSettings'
 import { whoAmI } from './usersApi'
@@ -206,6 +208,8 @@ export default function App() {
   const [loginError, setLoginError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [rows, setRows] = useState<EmailRow[]>([])
+  /** Der Posteingang ist da — aus dem Gerätespeicher oder schon live. */
+  const [inboxReady, setInboxReady] = useState(false)
   /** „Jetzt" für die Zeitangaben der Liste — neu bei jedem Datenstand. */
   const [listNow, setListNow] = useState(() => Date.now())
   const [query, setQuery] = useState('')
@@ -254,8 +258,84 @@ export default function App() {
   const [mailDropHighlightId, setMailDropHighlightId] = useState<
     string | null
   >(null)
+  /**
+   * Mails, die hereinkamen, während die App offen war. Sie gleiten in die
+   * Liste, statt plötzlich dazustehen — wer gerade liest, sieht so, dass sich
+   * oben etwas getan hat. Der erste Stand beim Öffnen zählt nicht dazu.
+   */
+  const [arrivedIds, setArrivedIds] = useState<ReadonlySet<string>>(() => new Set())
+  useEffect(() => {
+    if (arrivedIds.size === 0) return
+    const timer = setTimeout(() => setArrivedIds(new Set()), 2500)
+    return () => clearTimeout(timer)
+  }, [arrivedIds])
   const [toaster] = useState(() => createToaster())
   useEffect(() => () => toaster.dismiss(), [toaster])
+  const announceFiled = useCallback(
+    (count: number, undo: () => void) => {
+      toaster(
+        tFormat(count === 1 ? 'Neuer Tag: {0} Unterhaltung abgelegt' : 'Neuer Tag: {0} Unterhaltungen abgelegt', count),
+        { duration: 8000, action: { label: t('Rückgängig'), onAction: undo } },
+      )
+    },
+    [toaster],
+  )
+  /**
+   * Die Begrüßung am Morgen. `filed` kommt nach, sobald das Aufräumen fertig
+   * ist; dessen Meldung mit „Rückgängig" wartet, bis die Begrüßung weg ist —
+   * hinter ihr liefe sie ungesehen ab.
+   */
+  const [morning, setMorning] = useState<{ open: boolean; filed: number | null; undo: (() => void) | null }>({
+    open: false,
+    filed: null,
+    undo: null,
+  })
+  const morningOpen = useRef(false)
+  const dismissMorning = useCallback(() => {
+    if (!morningOpen.current) return
+    morningOpen.current = false
+    try {
+      localStorage.setItem(`habmail:greeted:${ownerId}`, dayKey(Date.now()))
+    } catch {
+      /* Ohne Speicher kommt die Begrüßung beim nächsten Öffnen eben wieder. */
+    }
+    setMorning((m) => ({ ...m, open: false }))
+    if (morning.filed !== null && morning.filed > 0 && morning.undo !== null) announceFiled(morning.filed, morning.undo)
+  }, [morning, announceFiled, ownerId])
+
+  // Einmal am Tag, beim ersten Öffnen oder Zurückkehren. Als gesehen gilt
+  // sie erst, wenn man sie weggeklickt hat. Ein ferngesteuerter Browser (ein
+  // Agent) soll gleich arbeiten können, statt erst einen Bildschirm wegzuklicken.
+  useEffect(() => {
+    if (!ownerId || postBlocked || configError || navigator.webdriver) return
+    const greetedKey = `habmail:greeted:${ownerId}`
+    const check = () => {
+      if (document.visibilityState !== 'visible' || morningOpen.current) return
+      try {
+        if (localStorage.getItem(greetedKey) === dayKey(Date.now())) return
+      } catch {
+        return
+      }
+      morningOpen.current = true
+      // Wer die App über Nacht offen ließ, sähe sonst Datum und Zahlen von gestern.
+      setListNow(Date.now())
+      setMorning({ open: true, filed: null, undo: null })
+    }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [ownerId, postBlocked, configError])
+  const announceSent = useCallback(
+    (to: string) => {
+      const first = to.split(',')[0]?.trim() ?? ''
+      const more = to.split(',').length - 1
+      toaster.success(
+        more > 0 ? tFormat('Gesendet an {0} und {1} weitere', first, more) : tFormat('Gesendet an {0}', first),
+        { duration: 4000 },
+      )
+    },
+    [toaster],
+  )
   // Jeder Benutzer hat seinen eigenen Zweig; ohne Anmeldung gibt es keinen.
   const emailsPath = ownerId ? userEmailsPath(ownerId) : ''
   const attachmentsPath = ownerId ? userAttachmentDataPath(ownerId, 'emails') : ''
@@ -373,9 +453,14 @@ export default function App() {
     // Zuerst der gemerkte Stand von diesem Gerät, damit nicht eine leere Liste
     // dasteht, bis die Datenbank geantwortet hat. Kommt sie zuerst, gilt sie.
     let live = false
+    let liveIds: Set<string> | null = null
     let saveTimer: ReturnType<typeof setTimeout> | undefined
+    setInboxReady(false)
     void loadCachedInbox(ownerId).then((cached) => {
-      if (!live && cached !== null && cached.length > 0) setRows(cached)
+      if (!live && cached !== null && cached.length > 0) {
+        setRows(cached)
+        setInboxReady(true)
+      }
     })
 
     const stop = onValue(
@@ -386,7 +471,14 @@ export default function App() {
         setListNow(Date.now())
         const list = parseEmailsTree(snap.val(), attachmentsPath)
         list.sort((a, b) => sortKey(b) - sortKey(a))
+        const known = liveIds
+        liveIds = new Set(list.map((r) => r.id))
+        if (known !== null) {
+          const arrived = list.filter((r) => !known.has(r.id)).map((r) => r.id)
+          if (arrived.length > 0) setArrivedIds(new Set(arrived))
+        }
         setRows(list)
+        setInboxReady(true)
         // Nicht bei jeder einzelnen Änderung schreiben — ein Stapel neuer
         // Mails meldet sich Mail für Mail.
         clearTimeout(saveTimer)
@@ -478,18 +570,9 @@ export default function App() {
             }
           }
           await update(ref(db), after)
-          toaster(
-            tFormat(
-              moves.length === 1
-                ? 'Neuer Tag: {0} Unterhaltung abgelegt'
-                : 'Neuer Tag: {0} Unterhaltungen abgelegt',
-              moves.length,
-            ),
-            {
-              duration: 8000,
-              action: { label: t('Rückgängig'), onAction: () => update(ref(db), before) },
-            },
-          )
+          const undo = () => void update(ref(db), before)
+          if (morningOpen.current) setMorning((m) => ({ ...m, filed: moves.length, undo }))
+          else announceFiled(moves.length, undo)
         }
       } catch (e) {
         // Kein Grund für eine Meldung: Wer nicht verschieben darf (in einem
@@ -507,7 +590,7 @@ export default function App() {
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [ownerId, postBlocked, configError, emailsPath, foldersPath, attachmentsPath, toaster])
+  }, [ownerId, postBlocked, configError, emailsPath, foldersPath, attachmentsPath, announceFiled])
 
   useEffect(() => {
     if (!user) {
@@ -1801,6 +1884,7 @@ export default function App() {
             ) : null}
             <li
               data-thread-key={key}
+              data-arrived={arrivedIds.has(thread.membersDesc[0].id) ? '' : undefined}
               draggable={!isCompactLayout && moveBusyKey !== key}
               onDragStart={(e) => {
                 habmailThreadDragSessionActive = true
@@ -1913,6 +1997,7 @@ export default function App() {
                   ownerId={ownerId}
                   rows={rows}
                   onClose={() => setCompose(null)}
+                  onSent={announceSent}
                 />
               ) : null
             }
@@ -1927,9 +2012,22 @@ export default function App() {
       </div>
       )}
 
+      <MorningScreen
+        open={morning.open}
+        now={listNow}
+        name={greetingName(user.displayName, user.email)}
+        stats={inboxReady ? { fresh: dayStats.fresh, open: dayStats.open, filed: morning.filed } : null}
+        events={calendarEvents}
+        onDone={dismissMorning}
+      />
+
       <ToastRegion toaster={toaster} className="toast-region">
         {() => (
           <Toast className="toast">
+            <svg className="toast-check" viewBox="0 0 20 20" aria-hidden>
+              <circle cx="10" cy="10" r="9" />
+              <path d="M6 10.4l2.6 2.6L14 7.6" />
+            </svg>
             <ToastTitle className="toast-title" />
             <ToastAction className="toast-action" />
             <ToastClose className="toast-close" aria-label={t('Schließen')}>
@@ -2170,6 +2268,7 @@ export default function App() {
         ownerId={ownerId}
         rows={rows}
         onClose={() => setCompose(null)}
+        onSent={announceSent}
       />
     </div>
   )

@@ -32,9 +32,33 @@ html {
   --fs-lg: 1.0625rem;
   --fs-xl: 1.375rem;
   --fs-2xl: 1.625rem;
+  /*
+   * Ecken in fünf Stufen. Was ineinander liegt, wird nach innen kleiner —
+   * die innere Ecke ist die äußere minus den Abstand dazwischen, sonst wirkt
+   * der Spalt an der Ecke dicker als an den Seiten.
+   *   sm  Marken, kleine Felder in Knopfleisten
+   *   md  Knöpfe, Eingabefelder, Listeneinträge
+   *   lg  Leisten, die Knöpfe umschließen; Aufklappmenüs
+   *   xl  Zeilen und Karten auf der Wiese
+   *   2xl große Flächen: Kopfzeile, Leseansicht, Fenster, Schubladen
+   */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+
+  /*
+   * Bewegung. Hereinkommendes bremst ab (ease-out), Verschobenes beschleunigt
+   * und bremst (ease-in-out), Schubladen laufen wie unter iOS aus. ease-in
+   * gibt es nicht: Es fängt langsam an, genau dann, wenn man hinsieht.
+   */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-modal: 240ms;
 }
 
 html[data-theme='light'],

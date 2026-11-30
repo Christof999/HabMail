@@ -93,3 +93,14 @@ test('was schon in einem Ordner liegt, rührt das Aufräumen nicht an', () => {
 test('der Tag wird in Ortszeit gemerkt', () => {
   assert.equal(dayKey(new Date(2026, 10, 30, 0, 5).getTime()), '2026-11-30')
 })
+
+test('Begrüßung: Name aus dem Profil, sonst Vorname aus der Adresse, nie ein Sammelpostfach', () => {
+  const { greetingName } = dayStart
+  assert.equal(greetingName('Timo Reislöhner', 'info@fliesen-reisloehner.de'), 'Timo')
+  assert.equal(greetingName(null, 'christof@laufferbau.de'), 'Christof')
+  assert.equal(greetingName('', 'max.mustermann@firma.de'), 'Max')
+  assert.equal(greetingName(null, 'info@fliesen-reisloehner.de'), null)
+  assert.equal(greetingName(undefined, 'Buero@firma.de'), null)
+  assert.equal(greetingName(null, 'k2@firma.de'), null)
+  assert.equal(greetingName(null, null), null)
+})

@@ -281,7 +281,7 @@
   height: 1.5rem;
   padding: 0;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   box-shadow: none;
   color: var(--muted);
@@ -917,7 +917,7 @@ button.chip:hover {
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: 1.1rem 1.15rem;
   box-shadow: var(--shadow-card, none);
 }
@@ -954,7 +954,7 @@ button {
   font: inherit;
   cursor: pointer;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   padding: 0.5rem 0.95rem;
   background: var(--accent);
   color: var(--accent-fg);
@@ -977,8 +977,10 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* Nebenknöpfe sind getönt statt deckend — auf Glas wie auf Karten sehen
+   sie gleich aus und stehen nicht als dunkle Klötze auf der Wiese. */
 button.ghost {
-  background: var(--card);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text);
   border: 1px solid var(--border);
   font-weight: 500;
@@ -986,7 +988,7 @@ button.ghost {
 
 button.ghost:hover:not(:disabled) {
   filter: none;
-  background: var(--sunk);
+  background: color-mix(in srgb, var(--text) 11%, transparent);
 }
 
 .email-head {
@@ -1941,7 +1943,7 @@ code {
 
   /* Auf dem Handy als Blatt von unten: dort ist der Daumen. */
   .account-sheet[data-presentation="sheet"] {
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   }
 
@@ -2120,7 +2122,7 @@ code {
   .modal.card {
     max-width: none;
     width: 100%;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     max-height: min(92dvh, 640px);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -2150,7 +2152,7 @@ code {
     max-width: none;
     width: 100%;
     margin: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     background: var(--card);
     border: 1px solid var(--border);
     border-bottom: none;
@@ -3747,7 +3749,7 @@ a.calendar-subscribe-go {
     height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--keyboard-inset, 0px));
     max-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--keyboard-inset, 0px));
     margin-bottom: var(--keyboard-inset, 0px);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
   }
 
@@ -3812,9 +3814,9 @@ a.calendar-subscribe-go {
   gap: 0.4rem;
   min-height: 2.25rem;
   padding: 0 0.85rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: var(--card);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text);
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -3824,7 +3826,7 @@ a.calendar-subscribe-go {
 
 .mail-actions .mail-action:hover:not(:disabled) {
   filter: none;
-  background: var(--sunk);
+  background: color-mix(in srgb, var(--text) 11%, transparent);
 }
 
 .mail-actions .mail-action:focus-visible {
@@ -3872,7 +3874,7 @@ a.calendar-subscribe-go {
   min-width: 14rem;
   padding: 0.3rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--card);
   color: var(--text);
   box-shadow: var(--shadow-card);
@@ -3934,7 +3936,7 @@ a.calendar-subscribe-go {
   gap: 0.5rem;
   height: var(--toast-height);
   padding: 0.6rem 0.6rem 0.6rem 1rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--text);
   color: var(--bg);
   box-shadow: var(--shadow-card);
@@ -4363,7 +4365,7 @@ button.mail-row:focus-visible {
 kbd {
   padding: 0 0.3rem;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--card);
   font-family: inherit;
   font-size: var(--fs-xs);
@@ -4484,10 +4486,6 @@ kbd {
     display: none;
   }
 
-  .reader-back {
-    margin-bottom: 0.25rem;
-  }
-
   .mail-reader {
     padding: 0 0 2rem;
   }
@@ -4536,7 +4534,7 @@ button.mail-row,
 
 .bar--app {
   padding: 0.6rem 0.75rem 0.6rem 1rem;
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
 }
 
 .bar--app .segmented {
@@ -4545,7 +4543,7 @@ button.mail-row,
 }
 
 .app-body:not(.app-body--compact) .folder-sidebar {
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
   top: 1.25rem;
 }
 
@@ -4606,7 +4604,7 @@ button.mail-row,
   top: 0;
   z-index: 3;
   padding: 0.7rem 0.75rem 0.55rem;
-  border-radius: 18px;
+  border-radius: var(--radius-xl);
 }
 
 .inbox-list-col .search-row .search {
@@ -4620,7 +4618,7 @@ button.mail-row,
 .inbox-tabs {
   gap: 2px;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
 }
 
 button.inbox-tab {
@@ -4628,7 +4626,7 @@ button.inbox-tab {
   justify-content: center;
   height: 2.1rem;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   transition: background-color 160ms ease, color 160ms ease;
 }
 
@@ -4646,7 +4644,7 @@ button.inbox-tab.active {
 
 button.mail-row {
   padding: 0.75rem 0.95rem 0.75rem 0.7rem;
-  border-radius: 18px;
+  border-radius: var(--radius-xl);
   transition:
     background-color 180ms ease,
     transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -4697,7 +4695,7 @@ button.mail-row:focus-visible {
 .mail-section--older {
   margin-top: 0.6rem;
   padding: 0.6rem 0.85rem;
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   background: linear-gradient(var(--open-tint), var(--open-tint)), var(--glass);
   text-shadow: none;
   color: var(--text);
@@ -4713,7 +4711,7 @@ button.mail-row:focus-visible {
 
 .meadow-empty {
   padding: 1.5rem 1.25rem;
-  border-radius: 18px;
+  border-radius: var(--radius-xl);
   text-align: center;
   color: var(--muted);
 }
@@ -4753,7 +4751,7 @@ button.mail-row:focus-visible {
 
 /* Die Leseansicht trägt am meisten Text, also das dichteste Glas. */
 .inbox-reader-col {
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
   background: var(--glass-strong);
   -webkit-backdrop-filter: blur(30px) saturate(160%);
   backdrop-filter: blur(30px) saturate(160%);
@@ -4767,7 +4765,7 @@ button.mail-row:focus-visible {
 }
 
 .shell.narrow > form.card {
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
 }
 
 @media (max-width: 767px) {
@@ -4800,7 +4798,7 @@ button.mail-row:focus-visible {
 
   .inbox-reader-col {
     padding: 0 1rem;
-    border-radius: 20px;
+    border-radius: var(--radius-2xl);
   }
 
   .mail-reader .mail-actions {
@@ -4861,7 +4859,7 @@ button.mail-row:focus-visible {
   gap: 0.75rem;
   padding: 1.1rem 1.25rem 1rem;
   border: 1px solid var(--glass-rim);
-  border-radius: 24px;
+  border-radius: var(--radius-2xl);
   background: var(--glass-strong);
   -webkit-backdrop-filter: blur(30px) saturate(160%);
   backdrop-filter: blur(30px) saturate(160%);
@@ -5025,7 +5023,7 @@ button.recipient-chip-remove:hover {
   margin: 0;
   padding: 0.35rem;
   border: 1px solid var(--glass-rim);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--glass-strong);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   backdrop-filter: blur(24px) saturate(160%);
@@ -5049,7 +5047,7 @@ button.recipient-chip-remove:hover {
   align-items: center;
   gap: 0.65rem;
   padding: 0.45rem 0.6rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -5127,7 +5125,7 @@ button.compose-send {
 .compose-signature-image {
   gap: 0.35rem;
   padding: 0.6rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--text) 4%, transparent);
 }
 
@@ -5137,13 +5135,13 @@ button.compose-send {
 
 .compose-attachment-list li {
   border-color: var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--text) 4%, transparent);
 }
 
 .compose-inline {
   border: 1px solid var(--glass-rim);
-  border-radius: 18px;
+  border-radius: var(--radius-xl);
   background: var(--glass-strong);
   box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
 }
@@ -5152,7 +5150,7 @@ button.compose-send {
   .modal-dialog.compose-dialog {
     max-height: min(94dvh, 900px);
     padding: 1rem 1rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
-    border-radius: 24px 24px 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     border-bottom: 0;
   }
 
@@ -5175,4 +5173,614 @@ button.compose-send {
 
 .recipient-popup[data-empty] {
   visibility: hidden;
+}
+
+/* --- Bewegung ---
+ *
+ * Wenige, kurze Bewegungen mit einem Zweck: Ein Knopf gibt nach, wenn man ihn
+ * drückt. Fenster kommen von dort, wo sie hingehören, statt aufzuploppen. Neue
+ * Mails gleiten oben in die Liste. Was man hundertmal am Tag tut — mit J und K
+ * durch die Liste, eine Mail öffnen —, bewegt sich nicht; das würde nur bremsen.
+ */
+
+button {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    filter var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Fenster: der Schleier blendet auf, das Fenster hebt sich ein Stück. */
+.modal-overlay,
+.modal-backdrop {
+  transition: opacity var(--dur-modal) var(--ease-out);
+}
+
+@starting-style {
+  .modal-overlay,
+  .modal-backdrop {
+    opacity: 0;
+  }
+}
+
+.modal.card,
+.modal-dialog {
+  border-radius: var(--radius-2xl);
+}
+
+@media (min-width: 768px) {
+  .modal-overlay > .modal.card,
+  .modal-backdrop > .modal-dialog {
+    transition:
+      transform var(--dur-modal) var(--ease-out),
+      opacity var(--dur-modal) var(--ease-out);
+  }
+
+  @starting-style {
+    .modal-overlay > .modal.card,
+    .modal-backdrop > .modal-dialog {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .modal.card,
+  .modal-dialog {
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  }
+
+  /* Auf dem Handy ist auch das Schreibfenster eine Schublade von unten. */
+  .modal-backdrop > .modal-dialog {
+    transition: transform 320ms var(--ease-drawer);
+  }
+
+  @starting-style {
+    .modal-backdrop > .modal-dialog {
+      transform: translateY(100%);
+    }
+  }
+
+  /* Wie ein neuer Bildschirm unter iOS: die Mail schiebt sich von rechts herein. */
+  .inbox-split--reading .inbox-reader-col {
+    transition:
+      transform 280ms var(--ease-drawer),
+      opacity 200ms var(--ease-out);
+  }
+
+  @starting-style {
+    .inbox-split--reading .inbox-reader-col {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+}
+
+/* Das Kontomenü öffnet und schließt — die Schublade bewegt ui-sdk selbst. */
+.account-backdrop {
+  transition: opacity var(--dur-modal) var(--ease-out);
+}
+
+.account-backdrop[data-starting-style],
+.account-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.account-sheet[data-presentation='dialog'] {
+  border-radius: var(--radius-2xl);
+  transition:
+    transform var(--dur-modal) var(--ease-out),
+    opacity var(--dur-modal) var(--ease-out);
+}
+
+.account-sheet[data-presentation='dialog'][data-starting-style],
+.account-sheet[data-presentation='dialog'][data-ending-style] {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+}
+
+/* Gehen geht schneller als Kommen. */
+.account-sheet[data-presentation='dialog'][data-ending-style],
+.account-backdrop[data-ending-style] {
+  transition-duration: 160ms;
+}
+
+/* Neue Mail: Sie schiebt die Liste auf, statt sie springen zu lassen, und
+   leuchtet kurz in der Akzentfarbe nach. */
+.mail-rows > li[data-arrived] {
+  animation: mail-arrive 520ms var(--ease-out) both;
+}
+
+.mail-rows > li[data-arrived] > button.mail-row {
+  animation: mail-arrive-glow 1.8s ease-out 120ms both;
+}
+
+@keyframes mail-arrive {
+  from {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    max-height: 9rem;
+  }
+}
+
+@keyframes mail-arrive-glow {
+  from {
+    background-color: color-mix(in srgb, var(--accent) 22%, var(--glass-strong));
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+
+/* Verschickt: Das Fenster hebt sich und geht, der Knopf sagt, was geschah. */
+.modal-backdrop[data-departing] {
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out) 40ms;
+}
+
+.modal-backdrop[data-departing] > .modal-dialog {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.98);
+  transition:
+    transform 240ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+
+.compose-inline[data-departing] {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.99);
+  transition:
+    transform 240ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+
+button.compose-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+button.compose-send[data-state='sending'] {
+  opacity: 0.85;
+}
+
+button.compose-send[data-state='sent'],
+button.compose-send[data-state='sent']:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent) 80%, #3a9a5b);
+}
+
+.compose-send-spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 600ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Häkchen in der Meldung, nur bei Erfolg. Es zeichnet sich einmal. */
+.toast-check {
+  display: none;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toast[data-type='success'] .toast-check {
+  display: block;
+}
+
+.toast-check circle {
+  fill: color-mix(in srgb, #3a9a5b 85%, var(--bg));
+  stroke: none;
+}
+
+.toast-check path {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  animation: check-draw 320ms var(--ease-out) 160ms forwards;
+}
+
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* „Zurück" auf dem Handy: ein ruhiger runder Knopf mit Luft nach oben,
+   wie der Schließen-Knopf im Schreibfenster. */
+button.reader-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  align-self: flex-start;
+  margin: 0.85rem 0 0.35rem;
+  padding: 0.45rem 0.95rem 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font-weight: 560;
+}
+
+button.reader-back span {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled) {
+    transform: none;
+  }
+
+  .mail-rows > li[data-arrived] {
+    animation: none;
+  }
+
+  .modal-backdrop > .modal-dialog,
+  .modal-overlay > .modal.card,
+  .inbox-split--reading .inbox-reader-col,
+  .account-sheet[data-presentation='dialog'] {
+    transition: opacity var(--dur-modal) ease;
+  }
+
+  @starting-style {
+    .modal-overlay > .modal.card,
+    .modal-backdrop > .modal-dialog,
+    .inbox-split--reading .inbox-reader-col {
+      transform: none;
+    }
+  }
+
+  .account-sheet[data-presentation='dialog'][data-starting-style],
+  .account-sheet[data-presentation='dialog'][data-ending-style],
+  .modal-backdrop[data-departing] > .modal-dialog,
+  .compose-inline[data-departing] {
+    transform: none;
+  }
+}
+
+/* --- Guten Morgen ---
+ *
+ * Die Wiese im Morgenlicht: Das Bild zoomt langsam zurück, von unten steigt
+ * ein warmes Licht auf, der Text kommt Zeile für Zeile. Beim Weitergehen
+ * hellt alles auf und gibt den Posteingang frei.
+ */
+
+.morning {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: max(1.5rem, env(safe-area-inset-top, 0px)) 1.25rem max(1.5rem, env(safe-area-inset-bottom, 0px));
+  overflow: hidden auto;
+  border: 0;
+  background: var(--bg);
+  color: var(--on-image);
+  transition:
+    opacity 420ms var(--ease-out),
+    filter 420ms var(--ease-out);
+}
+
+.morning[data-ending-style] {
+  opacity: 0;
+  filter: brightness(1.15) blur(6px);
+}
+
+.morning-sky {
+  position: fixed;
+  inset: -2%;
+  background: var(--backdrop) center / cover no-repeat;
+  animation: morning-zoom 2.4s var(--ease-out) both;
+}
+
+@media (orientation: portrait) {
+  .morning-sky {
+    background-image: var(--backdrop-portrait);
+  }
+}
+
+/* Das Morgenlicht: warm von unten, darüber ein Schleier für den Text. */
+.morning-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 30%, rgba(255, 196, 120, 0.18) 75%, rgba(255, 170, 90, 0.28)),
+    var(--backdrop-scrim);
+}
+
+.morning-sun {
+  position: fixed;
+  left: 50%;
+  bottom: -38vmax;
+  width: 90vmax;
+  height: 90vmax;
+  margin-left: -45vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 150, 0.55), rgba(255, 190, 120, 0.18) 40%, transparent 68%);
+  pointer-events: none;
+  animation: morning-sunrise 2.6s var(--ease-out) 150ms both;
+}
+
+.morning-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  width: min(40rem, 100%);
+}
+
+.morning-body > * {
+  animation: morning-rise 700ms var(--ease-out) both;
+}
+
+.morning-body > .morning-date {
+  animation-delay: 250ms;
+}
+
+.morning-body > .morning-greeting {
+  animation-delay: 340ms;
+}
+
+.morning-body > .morning-lead {
+  animation-delay: 440ms;
+}
+
+.morning-body > .morning-stats {
+  animation-delay: 540ms;
+}
+
+.morning-body > .morning-agenda {
+  animation-delay: 640ms;
+}
+
+.morning-body > .morning-go {
+  animation-delay: 760ms;
+}
+
+.morning-date {
+  margin: 0;
+  color: var(--on-image-muted);
+  font-size: var(--fs-sm);
+  font-weight: 640;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: var(--on-image-glow);
+}
+
+.morning-greeting {
+  margin: 0;
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-shadow: var(--on-image-glow);
+}
+
+.morning-lead {
+  margin: 0.35rem 0 1.1rem;
+  color: var(--on-image-muted);
+  font-size: var(--fs-lg);
+  text-shadow: var(--on-image-glow);
+}
+
+.morning-lead:not([data-ready]) {
+  visibility: hidden;
+}
+
+.morning-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morning-stat,
+.morning-agenda {
+  border: 1px solid var(--glass-rim);
+  border-radius: var(--radius-xl);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
+  color: var(--text);
+}
+
+.morning-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.morning-stat-value {
+  font-size: var(--fs-2xl);
+  font-weight: 680;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 300ms ease;
+}
+
+.morning-stat:not([data-ready]) .morning-stat-value {
+  opacity: 0.35;
+}
+
+.morning-stat-label {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.morning-agenda {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.85rem 1rem 0.9rem;
+}
+
+.morning-agenda h3 {
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 640;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.morning-agenda ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.morning-agenda li {
+  display: flex;
+  gap: 0.75rem;
+  font-size: var(--fs-base);
+}
+
+.morning-agenda-time {
+  flex: 0 0 4.2rem;
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.morning-agenda-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.morning-agenda-place {
+  color: var(--muted);
+}
+
+button.morning-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  font-size: var(--fs-lg);
+  font-weight: 620;
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+button.morning-go span {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.morning-go:hover span {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes morning-zoom {
+  from {
+    transform: scale(1.08);
+    filter: brightness(0.82) saturate(0.85);
+  }
+}
+
+@keyframes morning-sunrise {
+  from {
+    opacity: 0;
+    transform: translateY(18vmax);
+  }
+}
+
+@keyframes morning-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+}
+
+@media (max-width: 480px) {
+  .morning {
+    place-items: end center;
+  }
+
+  .morning-stat {
+    padding: 0.7rem 0.75rem;
+  }
+
+  button.morning-go {
+    align-self: stretch;
+    justify-content: center;
+  }
+}
+
+@keyframes morning-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morning-sky,
+  .morning-sun {
+    animation: none;
+  }
+
+  .morning-body > * {
+    animation-name: morning-fade;
+  }
+
+  .morning[data-ending-style] {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .morning-stat,
+  .morning-agenda {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

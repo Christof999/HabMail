@@ -1,11 +1,5 @@
+import { greeting } from './greeting'
 import { getLocale, t, tFormat } from './i18n'
-
-function greeting(hour: number): string {
-  if (hour < 5) return t('Gute Nacht')
-  if (hour < 11) return t('Guten Morgen')
-  if (hour < 18) return t('Guten Tag')
-  return t('Guten Abend')
-}
 
 /**
  * Der Kopf über dem Posteingang: welcher Tag ist, und was er bisher gebracht

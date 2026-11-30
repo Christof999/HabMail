@@ -83,11 +83,13 @@ type Props = {
   /** Der Posteingang — wer geschrieben hat, wird als Empfänger vorgeschlagen. */
   rows: EmailRow[]
   onClose: () => void
+  /** Nach erfolgreichem Versand, mit den Empfängern — für die Bestätigung. */
+  onSent?: (to: string) => void
   /** Unter der Mail statt als Fenster darüber — die Mail bleibt im Blick. */
   inline?: boolean
 }
 
-export function SendMailModal({ compose, user, ownerId, rows, onClose, inline = false }: Props) {
+export function SendMailModal({ compose, user, ownerId, rows, onClose, onSent, inline = false }: Props) {
   const [recipients, setRecipients] = useState<string[]>([])
   /** Getipptes, das noch kein Chip ist — geht beim Senden mit. */
   const [toQuery, setToQuery] = useState('')
@@ -96,6 +98,8 @@ export function SendMailModal({ compose, user, ownerId, rows, onClose, inline = 
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
+  /** Verschickt: Das Fenster zieht sich zurück, bevor es verschwindet. */
+  const [departing, setDeparting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   /** Alle Postfächer des Benutzers — für die Absenderauswahl. */
   const [mailboxes, setMailboxes] = useState<Mailbox[]>([])
@@ -152,6 +156,8 @@ export function SendMailModal({ compose, user, ownerId, rows, onClose, inline = 
   }, [compose, contacts, ownAddresses])
 
   useEffect(() => {
+    // Nach dem Senden geschlossen: Das nächste Fenster kommt wieder ganz.
+    setDeparting(false)
     if (!compose) return
     setError(null)
     setSending(false)
@@ -386,7 +392,10 @@ export function SendMailModal({ compose, user, ownerId, rows, onClose, inline = 
       })
       finished.current = true
       drafts.delete(draftKey(active))
-      onClose()
+      onSent?.(to)
+      setDeparting(true)
+      // So lange, wie das Fenster zum Gehen braucht (App.css, compose-depart).
+      window.setTimeout(onClose, 260)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Versand fehlgeschlagen')
     } finally {
@@ -595,10 +604,12 @@ export function SendMailModal({ compose, user, ownerId, rows, onClose, inline = 
             <button
               type="submit"
               className="compose-send"
-              disabled={sending || fromId === ''}
+              disabled={sending || departing || fromId === ''}
               data-testid="send-mail-submit"
+              data-state={departing ? 'sent' : sending ? 'sending' : undefined}
             >
-              {translateText(sending ? t("Sende…") : fromId === '' ? t("Kein Absender") : t("Senden"))}
+              {sending ? <span className="compose-send-spinner" aria-hidden /> : null}
+              {translateText(departing ? t("Gesendet") : sending ? t("Sende…") : fromId === '' ? t("Kein Absender") : t("Senden"))}
             </button>
           </div>
         </form>
@@ -610,6 +621,7 @@ export function SendMailModal({ compose, user, ownerId, rows, onClose, inline = 
       <section
         ref={inlineBox}
         className="compose-inline"
+        data-departing={departing ? '' : undefined}
         aria-labelledby="send-mail-title"
         data-testid="send-mail-dialog"
         data-compose-mode={active.mode}
@@ -625,6 +637,7 @@ export function SendMailModal({ compose, user, ownerId, rows, onClose, inline = 
   return (
     <div
       className="modal-backdrop"
+      data-departing={departing ? '' : undefined}
       role="presentation"
       onClick={(ev) => {
         if (ev.target === ev.currentTarget) closeKeepingDraft()
