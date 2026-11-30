@@ -7631,5 +7631,17 @@
   "Neuer Tag: {0} Unterhaltungen abgelegt": "New day: {0} conversations filed away",
   "Suche oder Filter aktiv — es werden ": "Search or filter active — ",
   "Zurück zu heute": "Back to today",
-  "{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.": "{0} older emails are in your folders – search and filters will find them."
+  "{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.": "{0} older emails are in your folders – search and filters will find them.",
+  "An": "To",
+  "Name oder Adresse": "Name or address",
+  "Aus dieser Mail": "From this email",
+  "Zuletzt angeschrieben": "Recently emailed",
+  "Als Empfänger hinzufügen": "Add as recipient",
+  "{0} Vorschlag": "{0} suggestion",
+  "{0} Vorschläge": "{0} suggestions",
+  "{0} entfernt": "{0} removed",
+  "Bitte mindestens einen Empfänger angeben — Adresse tippen oder aus den Vorschlägen wählen.": "Please add at least one recipient — type an address or pick a suggestion.",
+  "Kein Postfach hinterlegt — unter „Postfächer verwalten“ eines anlegen.": "No mailbox set up — add one under “Manage mailboxes”.",
+  "zu ändern unter „Signaturen“": "change it under “Signatures”",
+  "Bis zu {0} Dateien, zusammen {1} MB": "Up to {0} files, {1} MB in total"
 }

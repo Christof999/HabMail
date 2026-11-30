@@ -7631,5 +7631,17 @@
   "Neuer Tag: {0} Unterhaltungen abgelegt": "Nowy dzień: odłożono rozmowy: {0}",
   "Suche oder Filter aktiv — es werden ": "Aktywne wyszukiwanie lub filtr — przeszukiwane są ",
   "Zurück zu heute": "Wróć do dzisiaj",
-  "{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.": "Starsze wiadomości w folderach: {0} – wyszukiwanie i filtry je znajdą."
+  "{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.": "Starsze wiadomości w folderach: {0} – wyszukiwanie i filtry je znajdą.",
+  "An": "Do",
+  "Name oder Adresse": "Nazwa lub adres",
+  "Aus dieser Mail": "Z tej wiadomości",
+  "Zuletzt angeschrieben": "Ostatnio pisano do",
+  "Als Empfänger hinzufügen": "Dodaj jako odbiorcę",
+  "{0} Vorschlag": "Sugestie: {0}",
+  "{0} Vorschläge": "Sugestie: {0}",
+  "{0} entfernt": "Usunięto: {0}",
+  "Bitte mindestens einen Empfänger angeben — Adresse tippen oder aus den Vorschlägen wählen.": "Dodaj co najmniej jednego odbiorcę — wpisz adres lub wybierz z sugestii.",
+  "Kein Postfach hinterlegt — unter „Postfächer verwalten“ eines anlegen.": "Brak skrzynki — dodaj ją w „Zarządzaj skrzynkami”.",
+  "zu ändern unter „Signaturen“": "zmień w „Podpisach”",
+  "Bis zu {0} Dateien, zusammen {1} MB": "Do {0} plików, łącznie {1} MB"
 }

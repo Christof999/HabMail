@@ -1909,6 +1909,7 @@ export default function App() {
                   compose={compose}
                   user={user}
                   ownerId={ownerId}
+                  rows={rows}
                   onClose={() => setCompose(null)}
                 />
               ) : null
@@ -2165,6 +2166,7 @@ export default function App() {
         compose={inlineComposeRowId === null ? compose : null}
         user={user}
         ownerId={ownerId}
+        rows={rows}
         onClose={() => setCompose(null)}
       />
     </div>

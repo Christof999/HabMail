@@ -2,12 +2,12 @@ import { tFormat, t } from './i18n'
 import { translateText } from './languageSession'
 
 import type { User } from 'firebase/auth'
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { onValue, ref } from 'firebase/database'
 import { getFirebaseDb } from './firebase'
-import { mailboxKey, userSignaturesPath } from './paths'
+import { mailboxKey, userSentEmailsPath, userSignaturesPath } from './paths'
 import type { EmailRow } from './types'
-import { listMailboxes, mailboxLabel, type Mailbox } from './mailboxesApi'
+import { listMailboxes, mailboxAddress, mailboxLabel, type Mailbox } from './mailboxesApi'
 import { formatBytes } from './attachments'
 import {
   EMPTY_SIGNATURE,
@@ -21,7 +21,9 @@ import {
   requestSendMail,
   type SendMailComposeKind,
 } from './sendMailApi'
-import { recordSentMail } from './sentMail'
+import { parseSentTree, recordSentMail, type SentEmailRow } from './sentMail'
+import { buildContacts, splitAddresses, type Contact } from './contacts'
+import { RecipientField } from './RecipientField'
 import { splitMailText } from './mailText'
 
 /**
@@ -78,13 +80,19 @@ type Props = {
   compose: ComposeState | null
   user: User
   ownerId: string
+  /** Der Posteingang — wer geschrieben hat, wird als Empfänger vorgeschlagen. */
+  rows: EmailRow[]
   onClose: () => void
   /** Unter der Mail statt als Fenster darüber — die Mail bleibt im Blick. */
   inline?: boolean
 }
 
-export function SendMailModal({ compose, user, ownerId, onClose, inline = false }: Props) {
-  const [to, setTo] = useState('')
+export function SendMailModal({ compose, user, ownerId, rows, onClose, inline = false }: Props) {
+  const [recipients, setRecipients] = useState<string[]>([])
+  /** Getipptes, das noch kein Chip ist — geht beim Senden mit. */
+  const [toQuery, setToQuery] = useState('')
+  const to = [...recipients, ...splitAddresses(toQuery).filter((a) => !recipients.includes(a))].join(', ')
+  const [sent, setSent] = useState<SentEmailRow[]>([])
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
@@ -111,6 +119,38 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
     [ownerId],
   )
 
+  // Wen man zuletzt angeschrieben hat — nur solange geschrieben wird.
+  const composing = compose !== null
+  useEffect(() => {
+    if (!composing) return
+    return onValue(ref(getFirebaseDb(), userSentEmailsPath(ownerId)), (snap) =>
+      setSent(parseSentTree(snap.val())),
+    )
+  }, [composing, ownerId])
+
+  const ownAddresses = useMemo(
+    () => new Set(mailboxes.flatMap((m) => splitAddresses(mailboxAddress(m)))),
+    [mailboxes],
+  )
+  const contacts = useMemo(() => buildContacts(rows, sent, ownAddresses), [rows, sent, ownAddresses])
+
+  /** Wer in der Mail vorkommt, auf die geantwortet oder die weitergeleitet wird. */
+  const fromThisMail = useMemo((): Contact[] => {
+    if (!compose || compose.mode === 'new') return []
+    const row = compose.row
+    const known = new Map(contacts.map((c) => [c.address, c]))
+    const addresses = [...splitAddresses(row.sender), ...splitAddresses(row.originalBody || '')]
+    return [...new Set(addresses)]
+      .filter((a) => !ownAddresses.has(a))
+      .map((a) => known.get(a) ?? {
+        address: a,
+        ...(a === row.sender.trim().toLowerCase() && row.senderName ? { name: row.senderName } : {}),
+        lastAt: 0,
+        lastSentAt: 0,
+      })
+      .slice(0, 6)
+  }, [compose, contacts, ownAddresses])
+
   useEffect(() => {
     if (!compose) return
     setError(null)
@@ -118,21 +158,22 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
     const draft = drafts.get(draftKey(compose))
     setFilledFor(draftKey(compose))
     setRestored(draft !== undefined)
+    setToQuery('')
     if (draft !== undefined) {
-      setTo(draft.to)
+      setRecipients(splitAddresses(draft.to))
       setSubject(draft.subject)
       setBody(draft.body)
     } else if (compose.mode === 'new') {
       // Vorbelegung, wenn ein Agent das Fenster über window.habmail öffnet.
-      setTo(compose.prefill?.to ?? '')
+      setRecipients(splitAddresses(compose.prefill?.to ?? ''))
       setSubject(compose.prefill?.subject ?? '')
       setBody(compose.prefill?.body ?? '')
     } else if (compose.mode === 'reply') {
-      setTo(compose.row.sender.trim())
+      setRecipients(splitAddresses(compose.row.sender))
       setSubject(reSubject(compose.row.subject))
       setBody('')
     } else {
-      setTo('')
+      setRecipients([])
       setSubject(fwdSubject(compose.row.subject))
       setBody('')
     }
@@ -287,6 +328,10 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
+    if (to === '') {
+      setError(t('Bitte mindestens einen Empfänger angeben — Adresse tippen oder aus den Vorschlägen wählen.'))
+      return
+    }
     setSending(true)
     try {
       const token = await user.getIdToken(true)
@@ -305,7 +350,7 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
 
       const result = await requestSendMail(token, {
         kind: active.mode,
-        to: to.trim(),
+        to,
         subject: subject.trim(),
         body,
         mailboxId: fromId,
@@ -334,7 +379,7 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
       await recordSentMail(ownerId, {
         messageId: result.messageId,
         mailboxId: result.mailbox ?? fromId,
-        to: to.trim(),
+        to,
         subject: subject.trim(),
         text: result.text ?? body,
         attachments,
@@ -349,13 +394,15 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
     }
   }
 
+  const fromBox = mailboxes.find((m) => m.id === fromId)
+
   const content = (
     <>
-        <div className="modal-head">
+        <div className="modal-head compose-head">
           <h2 id="send-mail-title">{translateText(title)}</h2>
           <button
             type="button"
-            className="ghost modal-close"
+            className="ghost modal-close compose-close"
             onClick={closeKeepingDraft}
             aria-label={t("Schließen")}
             data-testid="send-mail-close"
@@ -378,80 +425,81 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
           name="habmail-compose"
           data-testid="send-mail-form"
         >
-          {/*
-            Vorbelegt mit dem Postfach, in dem die Mail ankam. Bei nur einem
-            Postfach steht der Absender nur da; erst ab zwei lohnt die Auswahl.
-          */}
-          {mailboxes.length > 1 ? (
-            <label>{t("Von")}<select
-                id="send-mail-from"
-                name="mailboxId"
-                value={fromId}
-                onChange={(e) => setFromId(e.target.value)}
-                aria-label={t("Absender-Postfach")}
-                data-testid="send-mail-from"
-              >
-                {mailboxes.map((box) => (
-                  <option key={box.id} value={box.id}>
-                    {translateText(box.from || box.user || mailboxLabel(box.id))}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <p className="muted small">
-              {fromId === '' ? (
-                <>
-                  <strong>{t("Kein Postfach hinterlegt")}</strong>{t(" — ohne eines lässt sich nichts verschicken. Unter „Postfächer verwalten“ eines anlegen.")}</>
+          {/* Kopfzeilen wie im Mailprogramm: Beschriftung links, Feld rechts,
+              getrennt durch feine Linien statt einzelner Kästen. */}
+          <div className="compose-fields">
+            <div className="compose-field">
+              <label className="compose-field-label" htmlFor="send-mail-to">{t("An")}</label>
+              <RecipientField
+                value={recipients}
+                onChange={setRecipients}
+                query={toQuery}
+                onQueryChange={setToQuery}
+                contacts={contacts}
+                fromThisMail={fromThisMail}
+                autoFocus={active.mode !== 'reply'}
+              />
+            </div>
+            {/*
+              Vorbelegt mit dem Postfach, in dem die Mail ankam. Bei nur einem
+              Postfach steht der Absender nur da; erst ab zwei lohnt die Auswahl.
+            */}
+            <div className="compose-field">
+              <label className="compose-field-label" htmlFor="send-mail-from">{t("Von")}</label>
+              {mailboxes.length > 1 ? (
+                <select
+                  id="send-mail-from"
+                  name="mailboxId"
+                  className="compose-from"
+                  value={fromId}
+                  onChange={(e) => setFromId(e.target.value)}
+                  aria-label={t("Absender-Postfach")}
+                  data-testid="send-mail-from"
+                >
+                  {mailboxes.map((box) => (
+                    <option key={box.id} value={box.id}>
+                      {translateText(mailboxAddress(box))}
+                    </option>
+                  ))}
+                </select>
               ) : (
-                <>{t("Absender:")}{' '}
-                  <strong>
-                    {translateText(mailboxes.find((m) => m.id === fromId)?.from ??
-                      mailboxes.find((m) => m.id === fromId)?.user ??
-                      mailboxLabel(fromId))}
-                  </strong>
-                </>
+                <span id="send-mail-from" className="compose-from compose-from--static">
+                  {fromId === '' ? (
+                    <span className="muted">{t("Kein Postfach hinterlegt — unter „Postfächer verwalten“ eines anlegen.")}</span>
+                  ) : (
+                    translateText(fromBox ? mailboxAddress(fromBox) : mailboxLabel(fromId))
+                  )}
+                </span>
               )}
-            </p>
-          )}
-          <label>{t("An (Komma für mehrere)")}<input
-              id="send-mail-to"
-              name="to"
-              type="text"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-              required
-              autoComplete="email"
-              autoFocus={active.mode !== 'reply'}
-              placeholder={t("empfaenger@example.com")}
-              aria-label={t("Empfänger")}
-              data-testid="send-mail-to"
-            />
-          </label>
-          <label>{t("Betreff")}<input
-              id="send-mail-subject"
-              name="subject"
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              required
-              maxLength={500}
-              aria-label={t("Betreff")}
-              data-testid="send-mail-subject"
-            />
-          </label>
-          <label>{t("Nachricht")}<textarea
-              id="send-mail-body"
-              name="body"
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              rows={12}
-              autoFocus={active.mode === 'reply'}
-              placeholder={t("Dein Text…")}
-              aria-label={t("Nachricht")}
-              data-testid="send-mail-body"
-            />
-          </label>
+            </div>
+            <div className="compose-field">
+              <label className="compose-field-label" htmlFor="send-mail-subject">{t("Betreff")}</label>
+              <input
+                id="send-mail-subject"
+                name="subject"
+                type="text"
+                className="compose-subject"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                required
+                maxLength={500}
+                aria-label={t("Betreff")}
+                data-testid="send-mail-subject"
+              />
+            </div>
+          </div>
+          <textarea
+            id="send-mail-body"
+            name="body"
+            className="compose-body"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={12}
+            autoFocus={active.mode === 'reply'}
+            placeholder={t("Dein Text…")}
+            aria-label={t("Nachricht")}
+            data-testid="send-mail-body"
+          />
           {active.mode === 'new' || inline ? null : (
             <details className="compose-original">
               <summary>
@@ -466,14 +514,10 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
             </details>
           )}
           {/* Das Bild steht nicht im Textfeld — dort ließe es sich nicht
-              darstellen. Deshalb hier die Vorschau, damit man weiß, was
-              mitgeht. */}
+              darstellen. Deshalb hier die Vorschau, so breit und so
+              ausgerichtet, wie es in der Mail steht. */}
           {signature.imageBase64 !== '' ? (
             <div className="compose-signature-image">
-              <span className="account-section-label">{t("Signaturbild")}</span>
-              {/* So breit und so ausgerichtet, wie es in der Mail steht — eine
-                  Vorschau, die etwas anderes zeigt als das Ergebnis, ist
-                  schlimmer als keine. */}
               <div className="signature-preview-image" style={{ textAlign: signature.imageAlign }}>
                 <img
                   src={signatureImageSrc(signature)}
@@ -481,56 +525,64 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
                   style={{ width: `${signature.imageWidth}px`, maxWidth: '100%' }}
                 />
               </div>
-              <span className="muted small">{t("Steht in der Mail")}{' '}
+              <span className="muted small">
+                {t("Signaturbild")}
+                {' · '}
                 {translateText(signature.imagePlacement === 'above'
                   ? t("über deinem Text")
                   : t("unter deinem Text"))}
-                , {translateText(signature.imageWidth)}{t(" Pixel breit. Zu ändern unter „Signaturen“.")}</span>
+                {' · '}
+                {t("zu ändern unter „Signaturen“")}
+              </span>
             </div>
           ) : null}
 
-          <div className="compose-attachments">
-            <span className="account-section-label">{t("Anhänge")}</span>
-            {attachments.length > 0 ? (
-              <ul className="compose-attachment-list">
-                {attachments.map((a, i) => (
-                  <li key={`${a.filename}-${i}`}>
-                    <span className="attachment-meta">
-                      <strong>{translateText(a.filename)}</strong>
-                      <span className="muted small">{translateText(formatBytes(a.bytes))}</span>
-                    </span>
-                    <button
-                      type="button"
-                      className="ghost small-btn"
-                      aria-label={tFormat("{0} entfernen", a.filename)}
-                      onClick={() => setAttachments((list) => list.filter((_, n) => n !== i))}
-                    >{t("Entfernen")}</button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <input
-              ref={fileInput}
-              id="send-mail-attachments"
-              name="attachments"
-              type="file"
-              multiple
-              aria-label={t("Anhänge wählen")}
-              data-testid="send-mail-attachments"
-              onChange={(e) => {
-                if (e.target.files) void addFiles(e.target.files)
-              }}
-            />
-            <span className="muted small">{t("Bis zu ")}{translateText(MAX_ATTACHMENTS)}{t(" Dateien, zusammen")}{' '}
-              {translateText(MAX_ATTACHMENT_TOTAL_BYTES / 1024 / 1024)}{t(" MB.")}</span>
-          </div>
+          {attachments.length > 0 ? (
+            <ul className="compose-attachment-list">
+              {attachments.map((a, i) => (
+                <li key={`${a.filename}-${i}`}>
+                  <span className="attachment-meta">
+                    <strong>{translateText(a.filename)}</strong>
+                    <span className="muted small">{translateText(formatBytes(a.bytes))}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="ghost small-btn"
+                    aria-label={tFormat("{0} entfernen", a.filename)}
+                    onClick={() => setAttachments((list) => list.filter((_, n) => n !== i))}
+                  >{t("Entfernen")}</button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <input
+            ref={fileInput}
+            id="send-mail-attachments"
+            name="attachments"
+            type="file"
+            multiple
+            className="compose-file-input"
+            aria-label={t("Anhänge wählen")}
+            data-testid="send-mail-attachments"
+            onChange={(e) => {
+              if (e.target.files) void addFiles(e.target.files)
+            }}
+          />
 
           {error ? (
             <p className="error" role="alert" data-testid="send-mail-error">
               {translateText(error)}
             </p>
           ) : null}
-          <div className="modal-actions">
+          <div className="modal-actions compose-actions">
+            <button
+              type="button"
+              className="ghost compose-attach"
+              onClick={() => fileInput.current?.click()}
+              title={tFormat("Bis zu {0} Dateien, zusammen {1} MB", MAX_ATTACHMENTS, MAX_ATTACHMENT_TOTAL_BYTES / 1024 / 1024)}
+            >
+              <span aria-hidden>📎</span> {t("Anhang")}
+            </button>
             <span className="muted small compose-shortcut">{t('Strg+Enter sendet')}</span>
             <button
               type="button"
@@ -542,6 +594,7 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
                 zu sperren ist ehrlicher als ein Knopf, der ins Leere führt. */}
             <button
               type="submit"
+              className="compose-send"
               disabled={sending || fromId === ''}
               data-testid="send-mail-submit"
             >
@@ -578,7 +631,7 @@ export function SendMailModal({ compose, user, ownerId, onClose, inline = false 
       }}
     >
       <div
-        className="modal-dialog card"
+        className="modal-dialog card compose-dialog"
         role="dialog"
         aria-labelledby="send-mail-title"
         aria-modal="true"

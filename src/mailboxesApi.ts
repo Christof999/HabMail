@@ -217,3 +217,14 @@ export function mailboxLabel(id: string): string {
 
 /** Vorauswahl im Formular. */
 export const DEFAULT_PROVIDER: MailProvider = MAIL_PROVIDER_PRESETS[0]
+
+/**
+ * Die Adresse, von der ein Postfach sendet — für Menschen lesbar. Der
+ * Benutzername kommt vom Proxy nur maskiert („fi***@…"), deshalb zuerst die
+ * Absenderadresse, dann die aus der Kennung, und der maskierte Name zuletzt.
+ */
+export function mailboxAddress(box: Mailbox): string {
+  if (box.from) return box.from
+  const fromId = mailboxLabel(box.id)
+  return fromId.includes('@') ? fromId : box.user
+}

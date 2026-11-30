@@ -7631,5 +7631,17 @@
   "Neuer Tag: {0} Unterhaltungen abgelegt": "Novi dan: spremljeno razgovora: {0}",
   "Suche oder Filter aktiv — es werden ": "Pretraga ili filtar aktivni — pretražuju se ",
   "Zurück zu heute": "Natrag na danas",
-  "{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.": "Starijih poruka u mapama: {0} – pretraga i filtri će ih pronaći."
+  "{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.": "Starijih poruka u mapama: {0} – pretraga i filtri će ih pronaći.",
+  "An": "Prima",
+  "Name oder Adresse": "Ime ili adresa",
+  "Aus dieser Mail": "Iz ove poruke",
+  "Zuletzt angeschrieben": "Nedavno pisano",
+  "Als Empfänger hinzufügen": "Dodaj kao primatelja",
+  "{0} Vorschlag": "Prijedloga: {0}",
+  "{0} Vorschläge": "Prijedloga: {0}",
+  "{0} entfernt": "Uklonjeno: {0}",
+  "Bitte mindestens einen Empfänger angeben — Adresse tippen oder aus den Vorschlägen wählen.": "Dodaj barem jednog primatelja — upiši adresu ili odaberi prijedlog.",
+  "Kein Postfach hinterlegt — unter „Postfächer verwalten“ eines anlegen.": "Nema poštanskog sandučića — dodaj ga pod „Upravljanje sandučićima”.",
+  "zu ändern unter „Signaturen“": "promijeni pod „Potpisi”",
+  "Bis zu {0} Dateien, zusammen {1} MB": "Do {0} datoteka, ukupno {1} MB"
 }
