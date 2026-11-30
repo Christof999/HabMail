@@ -490,9 +490,10 @@ export default function App() {
           )
         }
       } catch (e) {
-        setFolderActionError(
-          e instanceof Error ? e.message : 'Der Posteingang konnte nicht aufgeräumt werden',
-        )
+        // Kein Grund für eine Meldung: Wer nicht verschieben darf (in einem
+        // Betrieb etwa alle außer Inhaber und Büro), sieht den Posteingang
+        // einfach wie bisher. Morgen wird es wieder versucht.
+        console.warn('Tagesstart: Posteingang nicht aufgeräumt', e)
       } finally {
         running = false
       }
