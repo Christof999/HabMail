@@ -438,19 +438,21 @@ export default function App() {
       }
       if (running || done === today) return
       running = true
-      // Vorher merken: Schlägt es fehl (etwa ohne Schreibrecht), steht die
-      // Meldung einmal da und nicht bei jedem Zurückkehren in den Tab.
-      try {
-        localStorage.setItem(markerKey, today)
-      } catch {
-        /* siehe oben */
-      }
       try {
         const db = getFirebaseDb()
         const [mailSnap, folderSnap] = await Promise.all([
           get(ref(db, emailsPath)),
           get(ref(db, foldersPath)),
         ])
+        // Erst merken, wenn der Posteingang da ist: Ohne Verbindung soll der
+        // Tag nicht als erledigt gelten. Ab hier zählt er, auch wenn das
+        // Verschieben scheitert (etwa ohne Schreibrecht) — sonst würde es bei
+        // jedem Zurückkehren in den Tab erneut versucht.
+        try {
+          localStorage.setItem(markerKey, today)
+        } catch {
+          /* siehe oben */
+        }
         const all = parseEmailsTree(mailSnap.val(), attachmentsPath)
         const existing = parseMailFoldersTree(folderSnap.val())
         const moves = planDayStart(buildThreadsForKeys(all, allThreadKeys(all)), existing, Date.now())
