@@ -3,7 +3,15 @@ import { LanguageSettings } from './LanguageSettings'
 import { translateText } from './languageSession'
 
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '@ui-sdk/react/dialog'
 import { ThemeAppearanceControl } from './ThemeProvider'
 
 /**
@@ -17,6 +25,10 @@ import { ThemeAppearanceControl } from './ThemeProvider'
  * und die Verwaltung ist aus jeder Ansicht erreichbar statt nur aus dem
  * Posteingang. Auf dem Handy fährt das Menü als Blatt von unten herein, wo
  * der Daumen ist; auf dem Rechner erscheint es als Fenster.
+ *
+ * Der Dialog liegt in der obersten Ebene des Browsers. Ein Overlay mit
+ * position: fixed blieb in der Glas-Kopfzeile hängen — backdrop-filter macht
+ * sie zum Bezugsrahmen, und das Menü wurde auf ihre Höhe zugeschnitten.
  */
 
 type Props = {
@@ -51,24 +63,6 @@ export default function AccountMenu({
   onLogout,
 }: Props) {
   const [open, setOpen] = useState(false)
-  const closeRef = useRef<HTMLButtonElement>(null)
-
-  // Escape schließt, und der Blätterhintergrund bleibt stehen: ein Menü, das
-  // sich mitscrollt, verliert man auf dem Handy sofort.
-  useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    closeRef.current?.focus()
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previous
-    }
-  }, [open])
 
   function choose(action: () => void) {
     setOpen(false)
@@ -76,69 +70,49 @@ export default function AccountMenu({
   }
 
   return (
-    <>
-      <button
-        type="button"
+    <Dialog open={open} onOpenChange={(next) => setOpen(next)} presentation="auto">
+      <DialogTrigger
         className="account-btn"
-        aria-haspopup="dialog"
-        aria-expanded={open}
         aria-label={tFormat("Konto {0}", email)}
         title={email}
-        onClick={() => setOpen(true)}
       >
         <span aria-hidden>{translateText(initial(email))}</span>
-      </button>
-
-      {open ? (
-        <div
-          className="modal-overlay account-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="account-menu-title"
-          onClick={() => setOpen(false)}
-        >
-          <div className="account-sheet card" onClick={(e) => e.stopPropagation()}>
-            <div className="account-head">
-              <span className="account-avatar" aria-hidden>
-                {translateText(initial(email))}
-              </span>
-              <span className="account-identity">
-                <strong id="account-menu-title">{t("Angemeldet")}</strong>
-                <span className="muted small account-email">{translateText(email)}</span>
-              </span>
-              <button
-                ref={closeRef}
-                type="button"
-                className="icon-btn account-close"
-                aria-label={t("Schließen")}
-                onClick={() => setOpen(false)}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="account-section">
-              <span className="account-section-label">{t("Erscheinungsbild")}</span>
-              <LanguageSettings /><ThemeAppearanceControl />
-            </div>
-
-            <div className="account-section account-actions">
-              {canManageMailboxes ? (
-                <button type="button" onClick={() => choose(onOpenMailboxes)}>{t("Postfächer verwalten")}</button>
-              ) : null}
-              <button type="button" onClick={() => choose(onOpenSignatures)}>{t("Signaturen")}</button>
-              <button type="button" onClick={() => choose(onOpenNotifications)}>{t("Benachrichtigungen")}</button>
-              {isAdmin ? (
-                <button type="button" onClick={() => choose(onOpenUsers)}>{t("Benutzer verwalten")}</button>
-              ) : null}
-              <button type="button" className="account-logout" onClick={() => choose(onLogout)}>{t("Abmelden")}</button>
-            </div>
-
-            <p className="account-path muted">{t("Daten unter ")}<code>{translateText(databasePath)}</code>
-            </p>
-          </div>
+      </DialogTrigger>
+      <DialogBackdrop className="account-backdrop" />
+      <DialogContent className="account-sheet card">
+        <div className="account-head">
+          <span className="account-avatar" aria-hidden>
+            {translateText(initial(email))}
+          </span>
+          <span className="account-identity">
+            <DialogTitle render={<strong />}>{t("Angemeldet")}</DialogTitle>
+            <span className="muted small account-email">{translateText(email)}</span>
+          </span>
+          <DialogClose className="icon-btn account-close" aria-label={t("Schließen")}>
+            ✕
+          </DialogClose>
         </div>
-      ) : null}
-    </>
+
+        <div className="account-section">
+          <span className="account-section-label">{t("Erscheinungsbild")}</span>
+          <LanguageSettings /><ThemeAppearanceControl />
+        </div>
+
+        <div className="account-section account-actions">
+          {canManageMailboxes ? (
+            <button type="button" onClick={() => choose(onOpenMailboxes)}>{t("Postfächer verwalten")}</button>
+          ) : null}
+          <button type="button" onClick={() => choose(onOpenSignatures)}>{t("Signaturen")}</button>
+          <button type="button" onClick={() => choose(onOpenNotifications)}>{t("Benachrichtigungen")}</button>
+          {isAdmin ? (
+            <button type="button" onClick={() => choose(onOpenUsers)}>{t("Benutzer verwalten")}</button>
+          ) : null}
+          <button type="button" className="account-logout" onClick={() => choose(onLogout)}>{t("Abmelden")}</button>
+        </div>
+
+        <p className="account-path muted">{t("Daten unter ")}<code>{translateText(databasePath)}</code>
+        </p>
+      </DialogContent>
+    </Dialog>
   )
 }

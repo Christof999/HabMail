@@ -1655,13 +1655,29 @@ code {
   background: var(--pre-bg);
 }
 
+.account-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 12, 14, 0.48);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
 .account-sheet {
-  width: 100%;
-  max-width: 22rem;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  color: var(--text);
+}
+
+.account-sheet[data-presentation="dialog"] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(22rem, calc(100vw - 2rem));
+  height: fit-content;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
 }
 
 .account-head {
@@ -1924,13 +1940,7 @@ code {
   }
 
   /* Auf dem Handy als Blatt von unten: dort ist der Daumen. */
-  .account-overlay {
-    align-items: flex-end;
-    padding: 0;
-  }
-
-  .account-sheet {
-    max-width: none;
+  .account-sheet[data-presentation="sheet"] {
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   }
