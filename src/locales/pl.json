@@ -7628,5 +7628,8 @@
   "Alles erledigt.": "Wszystko załatwione.",
   "Neue Mails erscheinen hier, sobald sie ankommen.": "Nowe wiadomości pojawią się tutaj, gdy tylko dotrą.",
   "Neuer Tag: {0} Unterhaltung abgelegt": "Nowy dzień: odłożono rozmowy: {0}",
-  "Neuer Tag: {0} Unterhaltungen abgelegt": "Nowy dzień: odłożono rozmowy: {0}"
+  "Neuer Tag: {0} Unterhaltungen abgelegt": "Nowy dzień: odłożono rozmowy: {0}",
+  "Suche oder Filter aktiv — es werden ": "Aktywne wyszukiwanie lub filtr — przeszukiwane są ",
+  "Zurück zu heute": "Wróć do dzisiaj",
+  "{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.": "Starsze wiadomości w folderach: {0} – wyszukiwanie i filtry je znajdą."
 }

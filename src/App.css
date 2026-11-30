@@ -4826,3 +4826,8 @@ button.mail-row:focus-visible {
 .shell.narrow > .top .muted {
   color: var(--on-image-muted);
 }
+
+.meadow-empty-hint {
+  margin-top: 0.6rem !important;
+  font-size: var(--fs-sm);
+}

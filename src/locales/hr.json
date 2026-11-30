@@ -7628,5 +7628,8 @@
   "Alles erledigt.": "Sve je riješeno.",
   "Neue Mails erscheinen hier, sobald sie ankommen.": "Nova pošta pojavit će se ovdje čim stigne.",
   "Neuer Tag: {0} Unterhaltung abgelegt": "Novi dan: spremljeno razgovora: {0}",
-  "Neuer Tag: {0} Unterhaltungen abgelegt": "Novi dan: spremljeno razgovora: {0}"
+  "Neuer Tag: {0} Unterhaltungen abgelegt": "Novi dan: spremljeno razgovora: {0}",
+  "Suche oder Filter aktiv — es werden ": "Pretraga ili filtar aktivni — pretražuju se ",
+  "Zurück zu heute": "Natrag na danas",
+  "{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.": "Starijih poruka u mapama: {0} – pretraga i filtri će ih pronaći."
 }

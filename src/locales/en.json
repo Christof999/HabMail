@@ -7628,5 +7628,8 @@
   "Alles erledigt.": "All done.",
   "Neue Mails erscheinen hier, sobald sie ankommen.": "New mail appears here as soon as it arrives.",
   "Neuer Tag: {0} Unterhaltung abgelegt": "New day: {0} conversation filed away",
-  "Neuer Tag: {0} Unterhaltungen abgelegt": "New day: {0} conversations filed away"
+  "Neuer Tag: {0} Unterhaltungen abgelegt": "New day: {0} conversations filed away",
+  "Suche oder Filter aktiv — es werden ": "Search or filter active — ",
+  "Zurück zu heute": "Back to today",
+  "{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.": "{0} older emails are in your folders – search and filters will find them."
 }

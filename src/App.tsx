@@ -626,9 +626,16 @@ export default function App() {
     return () => globalThis.window.removeEventListener('keydown', onKey)
   }, [user])
 
-  const isSearchActive =
+  /**
+   * Suche und Filter gehen über alle Ordner. Der Posteingang zeigt nur den
+   * heutigen Tag — die Zahlen an den Filterknöpfen zählen aber alles, und
+   * wer auf „Rechnung 276" tippt, soll auch 276 Rechnungen sehen.
+   */
+  const spansAllFolders =
     query.trim().length > 0 ||
-    (searchMode === 'gemini' && geminiOrderedIds !== null)
+    (searchMode === 'gemini' && geminiOrderedIds !== null) ||
+    categoryFilter !== null ||
+    mailboxFilter !== null
 
   /**
    * Kategorie und Postfach schränken schon vor dem Bilden der Unterhaltungen
@@ -703,17 +710,17 @@ export default function App() {
   }
 
   const folderThreads = useMemo(() => {
-    if (isSearchActive) return displayThreads
+    if (spansAllFolders) return displayThreads
     return displayThreads.filter((thread) => {
       const fid = threadHeadFolderId(thread)
       if (selectedFolderId === null) return !fid
       return fid === selectedFolderId
     })
-  }, [displayThreads, selectedFolderId, isSearchActive])
+  }, [displayThreads, selectedFolderId, spansAllFolders])
 
   // Die Reiter teilen nur den Posteingang selbst. Eine Suche geht über alles,
   // und in einem Ordner liegt ohnehin schon Zusammengehöriges.
-  const showInboxTabs = !isSearchActive && selectedFolderId === null
+  const showInboxTabs = !spansAllFolders && selectedFolderId === null
 
   const inboxTabCounts = useMemo(() => {
     const counts: Record<InboxTab, number> = { wichtig: 0, rechnungen: 0, rest: 0 }
@@ -732,6 +739,8 @@ export default function App() {
       ...inTab.filter((th) => threadWrittenAt(th) < todayStart),
     ]
   }, [folderThreads, showInboxTabs, inboxTab, todayStart])
+
+  const filedCount = useMemo(() => rows.filter((r) => r.folderId?.trim()).length, [rows])
 
   const firstOlderIndex = showInboxTabs
     ? browsedThreads.findIndex((th) => threadWrittenAt(th) < todayStart)
@@ -1161,6 +1170,16 @@ export default function App() {
     await runGeminiSearch(f.query)
   }
 
+  /** Suche und Filter leeren — zurück auf die grüne Wiese. */
+  function backToToday() {
+    setQuery('')
+    setGeminiOrderedIds(null)
+    setGeminiError(null)
+    setCategoryFilter(null)
+    setMailboxFilter(null)
+    setSelection(null)
+  }
+
   function setModeKeywords() {
     setSearchMode('keywords')
     setGeminiOrderedIds(null)
@@ -1354,8 +1373,8 @@ export default function App() {
             >{t("+ Ordner")}</button>
             </div>
           </div>
-          {isSearchActive ? (
-            <p className="muted small folder-search-hint">{t("Suche aktiv — es werden ")}<strong>{t("alle Ordner")}</strong>{t(" durchsucht; die Liste ist nicht nach Ordner gefiltert.")}</p>
+          {spansAllFolders ? (
+            <p className="muted small folder-search-hint">{t("Suche oder Filter aktiv — es werden ")}<strong>{t("alle Ordner")}</strong>{t(" durchsucht; die Liste ist nicht nach Ordner gefiltert.")}</p>
           ) : null}
           {/*
             Auf dem Schirm ist das Ziehen der schnellste Weg und der Hinweis
@@ -1512,7 +1531,7 @@ export default function App() {
           now={listNow}
           fresh={dayStats.fresh}
           open={dayStats.open}
-          showSummary={selectedFolderId === null && !isSearchActive && rows.length > 0}
+          showSummary={selectedFolderId === null && !spansAllFolders && rows.length > 0}
         />
       ) : null}
       <div className={`inbox-split${selectedThread ? ' inbox-split--reading' : ''}`}>
@@ -1722,13 +1741,17 @@ export default function App() {
             {translateText(folderActionError)}
           </p>
         ) : null}
-        {isSearchActive ? (
+        {spansAllFolders ? (
           <span className="muted small">
             {translateText(displayThreads.length)}{t(" Unterhaltung")}{translateText(displayThreads.length === 1 ? '' : t("en"))}
             {translateText(threadListTotalMessages > displayThreads.length
               ? tFormat(" · {0} Nachrichten", threadListTotalMessages)
               : null)}
             {' '}{t("(alle Ordner)")}
+            {' · '}
+            <button type="button" className="link-btn" onClick={backToToday}>
+              {t("Zurück zu heute")}
+            </button>
           </span>
         ) : null}
       </section>
@@ -1804,7 +1827,7 @@ export default function App() {
         <div className="empty-block muted">
           {searchMode === 'gemini' && geminiOrderedIds?.length === 0 ? (
             <p>{t("Keine Treffer laut KI.")}</p>
-          ) : isSearchActive && displayThreads.length === 0 ? (
+          ) : spansAllFolders && displayThreads.length === 0 ? (
             <p>{t("Keine Treffer mit der aktuellen Suche.")}</p>
           ) : rows.length === 0 ? (
             <>
@@ -1825,8 +1848,13 @@ export default function App() {
             <div className="meadow-empty">
               <p className="meadow-empty-title">{t("Alles erledigt.")}</p>
               <p>{t("Neue Mails erscheinen hier, sobald sie ankommen.")}</p>
+              {filedCount > 0 ? (
+                <p className="meadow-empty-hint">
+                  {tFormat("{0} ältere Mails liegen in deinen Ordnern – Suche und Filter finden sie.", filedCount)}
+                </p>
+              ) : null}
             </div>
-          ) : !isSearchActive && rows.length > 0 ? (
+          ) : !spansAllFolders && rows.length > 0 ? (
             <p>{t("So leer hier …")}</p>
           ) : (
             <p>{t("Keine Einträge.")}</p>
