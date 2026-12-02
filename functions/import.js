@@ -468,13 +468,26 @@ async function stopImport(uid, folder = "inbox") {
  * fortsetzen; wer das Fenster offen lässt, ist nur schneller fertig.
  */
 async function continueImports({ budgetMs = BACKGROUND_SLICE_MS } = {}) {
+  const db = admin.database();
+  const tenantKeysUrl = new URL(db.ref("tenants").toString());
+  tenantKeysUrl.pathname += ".json";
+  // Der Fünf-Minuten-Lauf braucht nur IDs. Ein SDK-get lädt auch alle Mails und Anhänge.
+  tenantKeysUrl.searchParams.set("shallow", "true");
+  const { access_token: accessToken } = await admin.credential.applicationDefault().getAccessToken();
   const [directory, tenants] = await Promise.all([
-    admin.database().ref(USER_DIRECTORY_PATH).get(),
-    admin.database().ref("tenants").get(),
+    db.ref(USER_DIRECTORY_PATH).get(),
+    fetch(tenantKeysUrl, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(10_000),
+    }),
   ]);
+  if (!tenants.ok) {
+    await tenants.body?.cancel();
+    throw new Error(`Mandanten konnten nicht aufgelistet werden (HTTP ${tenants.status}).`);
+  }
   const uids = [
     ...Object.keys(directory.val() ?? {}),
-    ...Object.keys(tenants.val() ?? {}).map((id) => `t:${id}`),
+    ...Object.keys((await tenants.json()) ?? {}).map((id) => `t:${id}`),
   ];
   const deadline = Date.now() + budgetMs;
   const worked = [];
