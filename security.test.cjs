@@ -46,6 +46,14 @@ test('Versand uebergibt ausschliesslich den geprueften Betrieb an den Proxy', as
   assert.equal(response.code, 200);
   assert.equal(calls.find(call => call.url.endsWith('/api/send')).body.onBehalfOf, 't:firma');
 });
+test('Versand uebergibt mehrere Empfaenger als Liste an den Proxy', async () => {
+  const { mailbox, fetch, calls } = fixture({ t: 'firma', r: 'office', m: { p: 2 } });
+  const handler = load('send-mail', name => name === './mailboxes.js' ? mailbox : require(name), fetch).default;
+  const response = { setHeader() {}, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
+  await handler({ ...req(), body: { to: 'brigitte@example.test, janine@example.test', subject: 'hansefit', body: 'Anbei', mailboxId: 'inbox' } }, response);
+  assert.equal(response.code, 200);
+  assert.deepEqual(calls.find(call => call.url.endsWith('/api/send')).body.to, ['brigitte@example.test', 'janine@example.test']);
+});
 test('oeffentliche Schnittstellenbeschreibung verrät keine Postfach- oder Empfaengerdaten', async () => {
   const { mailbox, fetch } = fixture({});
   const agent = { id: 'vertraulicher-agent', key: 'synthetic-test-agent-key-at-least-24', uid: 'u1', mailbox: 'vertrauliches-postfach', allowedTo: ['privat@example.test'] };

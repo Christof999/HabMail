@@ -176,6 +176,7 @@ type Payload = {
   /** true = die Mail nur zusammenbauen und zurückgeben, nichts verschicken. */
   dryRun: boolean
   to: string
+  recipients: string[]
   subject: string
   body: string
   mailboxId: string
@@ -287,6 +288,30 @@ function parseAttachments(value: unknown): OutgoingAttachment[] | 'too_large' {
   return out
 }
 
+function splitRecipients(value: unknown): string[] {
+  const entries = Array.isArray(value) ? value.map((v) => String(v ?? '')) : [String(value ?? '')]
+  const out: string[] = []
+  for (const entry of entries) {
+    let current = ''
+    let inQuotes = false
+    for (const ch of entry) {
+      if (ch === '"') {
+        inQuotes = !inQuotes
+        current += ch
+      } else if (!inQuotes && (ch === ',' || ch === ';')) {
+        const trimmed = current.trim()
+        if (trimmed !== '') out.push(trimmed)
+        current = ''
+      } else {
+        current += ch
+      }
+    }
+    const tail = current.trim()
+    if (tail !== '') out.push(tail)
+  }
+  return out
+}
+
 function parsePayload(req: VercelRequest): Payload | null | 'too_large' {
   const raw = req.body
   let o: Record<string, unknown>
@@ -299,9 +324,10 @@ function parsePayload(req: VercelRequest): Payload | null | 'too_large' {
 
   const kind =
     o.kind === 'forward' ? 'forward' : o.kind === 'new' ? 'new' : 'reply'
-  const to = String(o.to ?? '').trim()
+  const recipients = splitRecipients(o.to)
+  const to = recipients.join(', ')
   const subject = String(o.subject ?? '').trim()
-  if (to === '' || subject === '') return null
+  if (recipients.length === 0 || subject === '') return null
 
   const attachments = parseAttachments(o.attachments)
   if (attachments === 'too_large') return 'too_large'
@@ -311,6 +337,7 @@ function parsePayload(req: VercelRequest): Payload | null | 'too_large' {
     kind,
     dryRun: o.dryRun === true,
     to,
+    recipients,
     subject: subject.slice(0, 500),
     body: String(o.body ?? '').slice(0, MAX_BODY_CHARS),
     mailboxId: String(o.mailboxId ?? '').trim(),
@@ -458,11 +485,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const agent = auth.agent
   if (agent !== null) {
-    const blocked = payload.to
-      .split(/[,;]/)
-      .map((e) => e.trim())
-      .filter(Boolean)
-      .filter((e) => !recipientAllowed(e, agent.allowedTo))
+    const blocked = payload.recipients.filter((e) => !recipientAllowed(e, agent.allowedTo))
     if (blocked.length > 0) {
       return res.status(403).json({
         error: 'recipient_not_allowed',
@@ -544,7 +567,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         // verschicken.
         mailbox: payload.mailboxId,
         onBehalfOf: auth.uid,
-        to: payload.to,
+        to: payload.recipients.length === 1 ? payload.recipients[0] : payload.recipients,
         subject: payload.subject,
         text: composeText(payload),
         // Mit Bild zusätzlich eine HTML-Fassung. Der reine Text bleibt
@@ -564,10 +587,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (!response.ok) {
-      const nested = data.error as { code?: string; message?: string } | undefined
+      const nested = data.error as { code?: string; message?: string; details?: unknown } | undefined
+      const detailText = Array.isArray(nested?.details)
+        ? nested.details
+            .map((d) => {
+              if (!d || typeof d !== 'object') return ''
+              const item = d as { path?: unknown; message?: unknown }
+              return [item.path, item.message].filter(Boolean).join(': ')
+            })
+            .filter(Boolean)
+            .join('; ')
+        : ''
+      const baseHint = nested?.message ?? raw.slice(0, 300) ?? `HTTP ${response.status}`
       return res.status(response.status).json({
         error: nested?.code ?? 'send_failed',
-        hint: nested?.message ?? raw.slice(0, 300) ?? `HTTP ${response.status}`,
+        hint: detailText ? `${baseHint} (${detailText})` : baseHint,
       })
     }
 
