@@ -82,6 +82,7 @@ import { showForegroundNotifications } from './push'
 import AccountingView from './AccountingView'
 import CalendarView, { type CalendarDraft } from './CalendarView'
 import { MailReader, MailRow } from './MailReader'
+import { forgetMailLink, linkedMailId, takeWerkbankHandoff } from './werkbankHandoff'
 import { INBOX_TABS, INBOX_TAB_LABELS, inboxTabOf, type InboxTab } from './inboxTabs'
 import {
   ARCHIVE_FOLDER_NAME,
@@ -381,15 +382,27 @@ export default function App() {
   useEffect(() => {
     try {
       const auth = getFirebaseAuth()
-      return onAuthStateChanged(auth, (u) => {
-        setUser(u)
-        if (!u) {
-          setOwnerId(null)
-          setPostBlocked(null)
-          setMayManageMailboxes(true)
-        }
-        setAuthReady(true)
-      })
+      let active = true
+      let unsubscribe = () => {}
+      // Erst die Anmeldung aus Werkbank Büro übernehmen, sonst blitzt die Anmeldemaske auf.
+      void takeWerkbankHandoff(auth)
+        .catch(() => setLoginError(t("Die Anmeldung aus Werkbank Büro ist abgelaufen. Bitte hier anmelden.")))
+        .finally(() => {
+          if (!active) return
+          unsubscribe = onAuthStateChanged(auth, (u) => {
+            setUser(u)
+            if (!u) {
+              setOwnerId(null)
+              setPostBlocked(null)
+              setMayManageMailboxes(true)
+            }
+            setAuthReady(true)
+          })
+        })
+      return () => {
+        active = false
+        unsubscribe()
+      }
     } catch (e) {
       setConfigError(e instanceof Error ? e.message : String(e))
       setAuthReady(true)
@@ -867,6 +880,17 @@ export default function App() {
       .querySelector(`[data-thread-key="${CSS.escape(threadKey(thread))}"]`)
       ?.scrollIntoView({ block: 'nearest' })
   }
+
+  // Aus Werkbank Büro: die dort gewählte Mail aufschlagen, sobald sie in der Liste steht.
+  const [mailLink, setMailLink] = useState(linkedMailId)
+  useEffect(() => {
+    if (mailLink === null) return
+    const index = browsedThreads.findIndex((th) => th.membersDesc.some((member) => member.id === mailLink))
+    if (index === -1) return
+    setMailLink(null)
+    forgetMailLink()
+    setSelection({ key: threadKey(browsedThreads[index]), index })
+  }, [mailLink, browsedThreads])
 
   function pickInboxTab(tab: InboxTab) {
     setInboxTab(tab)
