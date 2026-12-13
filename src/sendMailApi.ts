@@ -1,4 +1,5 @@
 import { apiUrl } from './backend'
+import type { Inbox } from './owner'
 /** `new` = frei verfasst, ohne Bezug auf eine vorhandene Mail. */
 export type SendMailComposeKind = 'reply' | 'forward' | 'new'
 
@@ -47,8 +48,8 @@ export function fwdSubject(subject: string): string {
   return `Fwd: ${t || '(Ohne Betreff)'}`.slice(0, 500)
 }
 
-export function sendMailApiUrl(): string {
-  return apiUrl('/api/send-mail')
+export function sendMailApiUrl(inbox: Inbox = 'team'): string {
+  return apiUrl(inbox === 'private' ? '/api/send-mail?inbox=private' : '/api/send-mail')
 }
 
 /** Was der Server tatsächlich benutzt hat — für die Rückmeldung im Formular. */
@@ -65,8 +66,9 @@ export type SendMailResult = {
 export async function requestSendMail(
   idToken: string,
   payload: SendMailPayload,
+  inbox: Inbox = 'team',
 ): Promise<SendMailResult> {
-  const res = await fetch(sendMailApiUrl(), {
+  const res = await fetch(sendMailApiUrl(inbox), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

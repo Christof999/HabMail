@@ -23,7 +23,7 @@
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import * as crypto from 'node:crypto'
-import { requireFirebaseAuth, resolveSubject } from './mailboxes.js'
+import { inboxFrom, requireFirebaseAuth, resolveSubject } from './mailboxes.js'
 
 /**
  * Ein Agent-Key aus HABMAIL_AGENT_KEYS.
@@ -136,7 +136,7 @@ async function authorizeRequest(req: VercelRequest): Promise<Caller> {
   }
   const auth = await requireFirebaseAuth(req)
   if (auth.ok === false) return auth
-  const scope = resolveSubject(auth.uid, auth.payload)
+  const scope = resolveSubject(auth.uid, auth.payload, inboxFrom(req))
   if (scope.ok === false) return scope
   return { ok: true, uid: scope.subject, agent: null }
 }

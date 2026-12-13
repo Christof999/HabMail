@@ -1,5 +1,6 @@
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { getFirebaseApp } from './firebase'
+import type { Inbox } from './owner'
 
 /**
  * Benutzerverwaltung über Callable Functions.
@@ -54,7 +55,7 @@ export const listUsers = callable<Record<string, never>, { users: ManagedUser[] 
  * geprüften Token — mitgeben lässt sich das nicht.
  */
 export const sendTestNotification = callable<
-  Record<string, never>,
+  { inbox?: Inbox },
   { sent: number; failed: number }
 >('sendTestNotification')
 
@@ -126,7 +127,7 @@ export type PollReport = {
  * Sofort abholen, statt auf den nächsten Fünf-Minuten-Lauf zu warten.
  * Betrifft nur die eigenen Postfächer.
  */
-export const pollNow = callable<Record<string, never>, PollReport>('pollNow')
+export const pollNow = callable<{ inbox?: Inbox }, PollReport>('pollNow')
 
 /**
  * Was der letzte Lauf gebracht hat — geschrieben von den Functions, für den
@@ -187,7 +188,7 @@ export type OlderCountReport = {
 export type ImportFolder = 'inbox' | 'sent'
 
 export const countOlderMails = callable<
-  { since: string; mailboxId?: string; folder?: ImportFolder },
+  { since: string; mailboxId?: string; folder?: ImportFolder; inbox?: Inbox },
   OlderCountReport
 >('countOlderMails')
 
@@ -220,12 +221,12 @@ export type ImportReport = {
  * danach sagt `hasMore`, ob es weitergeht.
  */
 export const importOlderMails = callable<
-  { since: string; mailboxId?: string; allAttachments?: boolean; folder?: ImportFolder },
+  { since: string; mailboxId?: string; allAttachments?: boolean; folder?: ImportFolder; inbox?: Inbox },
   ImportReport
 >('importOlderMails', { timeout: 300_000 })
 
 /** Anhalten — auch den Nachlauf, der ohne offenes Fenster weiterläuft. */
-export const stopOlderImport = callable<{ folder?: ImportFolder }, { ok: boolean }>(
+export const stopOlderImport = callable<{ folder?: ImportFolder; inbox?: Inbox }, { ok: boolean }>(
   'stopOlderImport',
 )
 

@@ -1,4 +1,5 @@
 import { getLocale, tFormat, t } from './i18n'
+import { inboxOf } from './owner'
 
 import { translateText } from './languageSession'
 
@@ -134,7 +135,7 @@ export default function NotificationSettings({ ownerId, onClose }: Props) {
     setNotice(null)
     setBusy(true)
     try {
-      const result = await sendTestNotification({})
+      const result = await sendTestNotification({ inbox: inboxOf(ownerId) })
       setNotice(
         result.sent === 1
           ? 'Probe verschickt — sie sollte gleich da sein.'

@@ -7661,5 +7661,9 @@
   "Über Nacht kam eine neue Unterhaltung.": "Preko noći stigao je jedan novi razgovor.",
   "Heute kam bisher eine neue Unterhaltung.": "Danas je dosad stigao jedan novi razgovor.",
   "Über Nacht kamen {0} neue Unterhaltungen.": "Novih razgovora preko noći: {0}.",
-  "Heute kamen bisher {0} neue Unterhaltungen.": "Novih razgovora danas: {0}."
+  "Heute kamen bisher {0} neue Unterhaltungen.": "Novih razgovora danas: {0}.",
+  "Mein privates Postfach": "Moj privatni sandučić",
+  "Diesen Posteingang sehen nur Sie, nicht Ihre Kollegen. Hier ist Platz für ein Postfach, etwa Ihre persönliche Adresse. Es empfängt und versendet. Zugangsdaten liegen verschlüsselt im Email-Proxy.": "Ovaj ulazni pretinac vidite samo vi, a ne vaši kolege. Ovdje ima mjesta za jedan sandučić, primjerice vašu osobnu adresu. Prima i šalje poruke. Pristupni podaci pohranjeni su šifrirano u e-mail proxyju.",
+  "Ihr privater Posteingang. Nur Sie sehen ihn.": "Vaš privatni ulazni pretinac. Vidite ga samo vi.",
+  "Privat": "Privatno"
 }

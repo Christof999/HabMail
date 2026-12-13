@@ -7661,5 +7661,9 @@
   "Über Nacht kam eine neue Unterhaltung.": "W nocy przyszła jedna nowa rozmowa.",
   "Heute kam bisher eine neue Unterhaltung.": "Dziś przyszła dotąd jedna nowa rozmowa.",
   "Über Nacht kamen {0} neue Unterhaltungen.": "Nowe rozmowy w nocy: {0}.",
-  "Heute kamen bisher {0} neue Unterhaltungen.": "Nowe rozmowy dziś: {0}."
+  "Heute kamen bisher {0} neue Unterhaltungen.": "Nowe rozmowy dziś: {0}.",
+  "Mein privates Postfach": "Moja prywatna skrzynka",
+  "Diesen Posteingang sehen nur Sie, nicht Ihre Kollegen. Hier ist Platz für ein Postfach, etwa Ihre persönliche Adresse. Es empfängt und versendet. Zugangsdaten liegen verschlüsselt im Email-Proxy.": "Tę skrzynkę odbiorczą widzisz tylko Ty, nie Twoi współpracownicy. Jest tu miejsce na jedną skrzynkę, np. Twój osobisty adres. Odbiera i wysyła wiadomości. Dane logowania są przechowywane w zaszyfrowanej postaci w proxy e-mail.",
+  "Ihr privater Posteingang. Nur Sie sehen ihn.": "Twoja prywatna skrzynka odbiorcza. Widzisz ją tylko Ty.",
+  "Privat": "Prywatne"
 }

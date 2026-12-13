@@ -1,4 +1,5 @@
 import { apiUrl } from './backend'
+import type { Inbox } from './owner'
 /**
  * Zugriff auf die Postfach-Verwaltung. Läuft immer über /api/mailboxes —
  * der Admin-Key des Email-Proxys bleibt auf dem Server.
@@ -91,16 +92,22 @@ async function request<T>(
   return data as T
 }
 
-export async function listMailboxes(idToken: string, verify = false): Promise<Mailbox[]> {
+/** Der private Posteingang hängt `inbox=private` an; ohne gilt der des Betriebs. */
+function mailboxesPath(inbox: Inbox, params: Record<string, string> = {}): string {
+  const query = new URLSearchParams({ ...params, ...(inbox === 'private' ? { inbox } : {}) }).toString()
+  return `/api/mailboxes${query ? `?${query}` : ''}`
+}
+
+export async function listMailboxes(idToken: string, verify = false, inbox: Inbox = 'team'): Promise<Mailbox[]> {
   const data = await request<{ mailboxes?: Mailbox[] }>(
     idToken,
-    `/api/mailboxes${verify ? '?verify=1' : ''}`,
+    mailboxesPath(inbox, verify ? { verify: '1' } : {}),
   )
   return Array.isArray(data.mailboxes) ? data.mailboxes : []
 }
 
-export async function createMailbox(idToken: string, input: MailboxInput): Promise<Mailbox> {
-  const data = await request<{ mailbox: Mailbox }>(idToken, '/api/mailboxes', {
+export async function createMailbox(idToken: string, input: MailboxInput, inbox: Inbox = 'team'): Promise<Mailbox> {
+  const data = await request<{ mailbox: Mailbox }>(idToken, mailboxesPath(inbox), {
     method: 'POST',
     body: input,
   })
@@ -111,16 +118,17 @@ export async function updateMailbox(
   idToken: string,
   id: string,
   patch: Partial<Omit<MailboxInput, 'id'>>,
+  inbox: Inbox = 'team',
 ): Promise<Mailbox> {
-  const data = await request<{ mailbox: Mailbox }>(idToken, '/api/mailboxes', {
+  const data = await request<{ mailbox: Mailbox }>(idToken, mailboxesPath(inbox), {
     method: 'PATCH',
     body: { id, ...patch },
   })
   return data.mailbox
 }
 
-export async function deleteMailbox(idToken: string, id: string): Promise<void> {
-  await request(idToken, `/api/mailboxes?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
+export async function deleteMailbox(idToken: string, id: string, inbox: Inbox = 'team'): Promise<void> {
+  await request(idToken, mailboxesPath(inbox, { id }), { method: 'DELETE' })
 }
 
 /**

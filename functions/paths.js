@@ -7,9 +7,12 @@
  */
 
 function userRootPath(uid) {
-  // `t:` ist ein Werkbank-Betrieb. Alles andere bleibt das einzelne Konto.
-  if (typeof uid === "string" && uid.startsWith("t:")) return `tenants/${uid.slice(2)}`;
-  return `users/${uid}`;
+  // `t:` ist ein Werkbank-Betrieb, `t:{betrieb}.{uid}` der private Posteingang
+  // einer Person darin. Alles andere bleibt das einzelne Konto.
+  if (typeof uid !== "string" || !uid.startsWith("t:")) return `users/${uid}`;
+  const id = uid.slice(2);
+  const dot = id.indexOf(".");
+  return dot === -1 ? `tenants/${id}` : `privateInboxes/${id.slice(0, dot)}/${id.slice(dot + 1)}`;
 }
 
 function userEmailsPath(uid) {

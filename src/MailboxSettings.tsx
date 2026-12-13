@@ -1,4 +1,5 @@
 import { getLocale, tFormat, t } from './i18n'
+import { inboxOf } from './owner'
 
 import { translateText } from './languageSession'
 
@@ -90,7 +91,7 @@ function OlderMailImport({ uid, folder = 'inbox' }: { uid: string; folder?: Impo
     setError(null)
     setCounting(true)
     try {
-      setCount(await countOlderMails({ since, folder }))
+      setCount(await countOlderMails({ since, folder, inbox: inboxOf(uid) }))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unbekannter Fehler')
     } finally {
@@ -104,7 +105,7 @@ function OlderMailImport({ uid, folder = 'inbox' }: { uid: string; folder?: Impo
     stop.current = false
     try {
       for (;;) {
-        const report = await importOlderMails({ since, allAttachments, folder })
+        const report = await importOlderMails({ since, allAttachments, folder, inbox: inboxOf(uid) })
         const failed = report.mailboxes.find((box) => box.error !== undefined)
         if (failed !== undefined) {
           setError(tFormat("{0}: {1}", failed.mailbox, failed.error))
@@ -123,7 +124,7 @@ function OlderMailImport({ uid, folder = 'inbox' }: { uid: string; folder?: Impo
   async function halt() {
     stop.current = true
     try {
-      await stopOlderImport({ folder })
+      await stopOlderImport({ folder, inbox: inboxOf(uid) })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unbekannter Fehler')
     }
@@ -428,6 +429,7 @@ function monthAgo(): string {
 }
 
 export default function MailboxSettings({ user, ownerId, onClose }: Props) {
+  const inbox = inboxOf(ownerId)
   const [mailboxes, setMailboxes] = useState<Mailbox[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -449,7 +451,7 @@ export default function MailboxSettings({ user, ownerId, onClose }: Props) {
       else setLoading(true)
       try {
         const token = await user.getIdToken()
-        setMailboxes(await listMailboxes(token, verify))
+        setMailboxes(await listMailboxes(token, verify, inbox))
         if (verify) setNotice(t("Verbindungen geprüft."))
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Unbekannter Fehler')
@@ -458,7 +460,7 @@ export default function MailboxSettings({ user, ownerId, onClose }: Props) {
         setBusy(false)
       }
     },
-    [user],
+    [user, inbox],
   )
 
   useEffect(() => {
@@ -518,7 +520,7 @@ export default function MailboxSettings({ user, ownerId, onClose }: Props) {
             }),
       }
 
-      const created = await createMailbox(await user.getIdToken(), input)
+      const created = await createMailbox(await user.getIdToken(), input, inbox)
       setForm(EMPTY_FORM)
       setShowAdvanced(false)
       setShowForm(false)
@@ -531,9 +533,9 @@ export default function MailboxSettings({ user, ownerId, onClose }: Props) {
         // Der Gesendet-Ordner des letzten Monats gleich mit — als Auftrag in
         // der Datenbank, den der Fünf-Minuten-Lauf zu Ende bringt. Scheitert
         // das (etwa ein älterer Proxy), bleibt der Posteingang davon unberührt.
-        void importOlderMails({ since, folder: 'sent' }).catch(() => {})
+        void importOlderMails({ since, folder: 'sent', inbox }).catch(() => {})
         try {
-          await importOlderMails({ since })
+          await importOlderMails({ since, inbox })
           setNotice(
             tFormat("Postfach „{0}\" angelegt. Die Mails seit {1} werden geladen. Weitere Monate holst du unten nach.", created.id, since),
           )
@@ -557,7 +559,7 @@ export default function MailboxSettings({ user, ownerId, onClose }: Props) {
     setError(null)
     setBusy(true)
     try {
-      await deleteMailbox(await user.getIdToken(), id)
+      await deleteMailbox(await user.getIdToken(), id, inbox)
       setConfirmDelete(null)
       setNotice(tFormat("Postfach „{0}\" entfernt.", id))
       await load(false)
@@ -651,12 +653,12 @@ export default function MailboxSettings({ user, ownerId, onClose }: Props) {
     setBusy(true)
     try {
       const token = await user.getIdToken()
-      await updateMailbox(token, box.id, patch)
+      await updateMailbox(token, box.id, patch, inbox)
 
       // Gleich mit Prüfung zurückholen: Wer gerade ein Passwort getippt hat,
       // will wissen, ob es das richtige war, und nicht erst einen zweiten Knopf
       // suchen müssen.
-      const verified = await listMailboxes(token, true)
+      const verified = await listMailboxes(token, true, inbox)
       setMailboxes(verified)
       cancelEdit()
 
@@ -698,7 +700,7 @@ export default function MailboxSettings({ user, ownerId, onClose }: Props) {
     setPollReport(null)
     setBusy(true)
     try {
-      const report = await pollNow({})
+      const report = await pollNow({ inbox })
       setPollReport(report)
       if (report.error !== undefined) {
         setError(tFormat("Der Email-Proxy meldet: {0}", report.error))
@@ -735,8 +737,10 @@ export default function MailboxSettings({ user, ownerId, onClose }: Props) {
       onClick={onClose}
     >
       <div className="modal card modal-wide" onClick={(e) => e.stopPropagation()}>
-        <h3 id="mailbox-settings-title">{t("Postfächer")}</h3>
-        <p className="muted small">{t("Zugangsdaten liegen verschlüsselt im Email-Proxy, nicht in HabMail. Ein Postfach mit IMAP-Server wird alle paar Minuten auf neue Mails geprüft. Beim Anlegen werden die Mails des letzten Monats geladen. Wie viele Postfächer möglich sind, hängt an der gebuchten Stufe: 2, 5 oder 15.")}</p>
+        <h3 id="mailbox-settings-title">{inbox === 'private' ? t("Mein privates Postfach") : t("Postfächer")}</h3>
+        <p className="muted small">{inbox === 'private'
+          ? t("Diesen Posteingang sehen nur Sie, nicht Ihre Kollegen. Hier ist Platz für ein Postfach, etwa Ihre persönliche Adresse. Es empfängt und versendet. Zugangsdaten liegen verschlüsselt im Email-Proxy.")
+          : t("Zugangsdaten liegen verschlüsselt im Email-Proxy, nicht in HabMail. Ein Postfach mit IMAP-Server wird alle paar Minuten auf neue Mails geprüft. Beim Anlegen werden die Mails des letzten Monats geladen. Wie viele Postfächer möglich sind, hängt an der gebuchten Stufe: 2, 5 oder 15.")}</p>
 
         {error ? <p className="mailbox-error">{translateText(error)}</p> : null}
         {notice ? <p className="muted small">{translateText(notice)}</p> : null}
@@ -967,7 +971,7 @@ export default function MailboxSettings({ user, ownerId, onClose }: Props) {
           </ul>
         )}
 
-        <MicrosoftConnectButton user={user} onConnected={() => void load(true)} />
+        <MicrosoftConnectButton user={user} inbox={inbox} onConnected={() => void load(true)} />
         {showForm ? (
           <div className="mailbox-form">
             <label className="folder-modal-label">{t("Anbieter")}<select

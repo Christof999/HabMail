@@ -100,7 +100,7 @@ import { watchEvents, type CalendarEvent } from './calendar'
 import UserSettings from './UserSettings'
 import { whoAmI } from './usersApi'
 import { userAttachmentDataPath, userEmailsPath, userFoldersPath, userMailHtmlPath } from './paths'
-import { canManageMailboxes, dataOwnerId, postGate } from './owner'
+import { canManageMailboxes, dataOwnerId, postGate, privateOwnerId, type Inbox } from './owner'
 import {
   CATEGORY_LABELS,
   EMAIL_CATEGORIES,
@@ -200,7 +200,11 @@ export default function App() {
   const [configError, setConfigError] = useState<string | null>(null)
   const [user, setUser] = useState<import('firebase/auth').User | null>(null)
   /** `null`, solange die Claims noch nicht gelesen sind. */
-  const [ownerId, setOwnerId] = useState<string | null>(null)
+  const [teamOwnerId, setTeamOwnerId] = useState<string | null>(null)
+  /** Der private Posteingang der Person — nur im Büro eines Betriebs mit Post. */
+  const [privateOwner, setPrivateOwner] = useState<string | null>(null)
+  const [inbox, setInbox] = useState<Inbox>('team')
+  const ownerId = inbox === 'private' && privateOwner !== null ? privateOwner : teamOwnerId
   const [postBlocked, setPostBlocked] = useState<string | null>(null)
   const [mayManageMailboxes, setMayManageMailboxes] = useState(true)
   const [authReady, setAuthReady] = useState(false)
@@ -379,6 +383,19 @@ export default function App() {
   })
   const [folderDrawerOpen, setFolderDrawerOpen] = useState(false)
 
+  /** Zwischen Betrieb und privatem Posteingang wechseln: Auswahl und Liste gehören zum alten. */
+  function chooseInbox(next: Inbox) {
+    if (next === inbox) return
+    setInbox(next)
+    setRows([])
+    setSelection(null)
+    setSelectedFolderId(null)
+    setMailboxFilter(null)
+    setShowSent(false)
+    setCompose(null)
+    setQuery('')
+  }
+
   useEffect(() => {
     try {
       const auth = getFirebaseAuth()
@@ -392,7 +409,9 @@ export default function App() {
           unsubscribe = onAuthStateChanged(auth, (u) => {
             setUser(u)
             if (!u) {
-              setOwnerId(null)
+              setTeamOwnerId(null)
+              setPrivateOwner(null)
+              setInbox('team')
               setPostBlocked(null)
               setMayManageMailboxes(true)
             }
@@ -416,20 +435,22 @@ export default function App() {
     // Bis das frische Token da ist, gilt der Besitzer vom letzten Mal — damit
     // der gemerkte Posteingang sofort gezeigt werden kann.
     const remembered = rememberedOwner(user.uid)
-    if (remembered !== null) setOwnerId(remembered)
+    if (remembered !== null) setTeamOwnerId(remembered)
     user
       .getIdTokenResult(true)
       .then((result) => {
         if (!active) return
         const claims = result.claims as Record<string, unknown>
         rememberOwner(user.uid, dataOwnerId(user.uid, claims))
-        setOwnerId(dataOwnerId(user.uid, claims))
+        setTeamOwnerId(dataOwnerId(user.uid, claims))
+        setPrivateOwner(privateOwnerId(user.uid, claims))
         setPostBlocked(postGate(claims))
         setMayManageMailboxes(canManageMailboxes(claims))
       })
       .catch(() => {
         if (!active) return
-        setOwnerId(user.uid)
+        setTeamOwnerId(user.uid)
+        setPrivateOwner(null)
         setPostBlocked(null)
         setMayManageMailboxes(true)
       })
@@ -1559,13 +1580,22 @@ export default function App() {
           <div className="segmented view-switch" role="group" aria-label={t("Ansicht")}>
             <button
               type="button"
-              className={view === 'inbox' ? 'active' : ''}
-              onClick={() => setView('inbox')}
+              className={view === 'inbox' && inbox === 'team' ? 'active' : ''}
+              onClick={() => { chooseInbox('team'); setView('inbox') }}
             >{t("Posteingang")}</button>
+            {privateOwner !== null ? (
+              <button
+                type="button"
+                data-testid="view-private"
+                title={t("Ihr privater Posteingang. Nur Sie sehen ihn.")}
+                className={view === 'inbox' && inbox === 'private' ? 'active' : ''}
+                onClick={() => { chooseInbox('private'); setView('inbox') }}
+              >{t("Privat")}</button>
+            ) : null}
             <button
               type="button"
               className={view === 'accounting' ? 'active' : ''}
-              onClick={() => setView('accounting')}
+              onClick={() => { chooseInbox('team'); setView('accounting') }}
             >{t("Buchhaltung")}</button>
             <button
               type="button"

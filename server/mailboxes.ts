@@ -125,6 +125,8 @@ const ALLOWED_FIELDS = new Set([
 ])
 
 const TENANT_ID = /^[a-z][a-z0-9-]{2,31}$/
+/** Firebase-UIDs; der Punkt trennt im Besitzer Betrieb und Person. */
+const PERSON_ID = /^[A-Za-z0-9_-]{1,90}$/
 const MAILBOX_LIMITS: Record<1 | 2 | 3, number> = { 1: 2, 2: 5, 3: 15 }
 const TIER_NAMES: Record<1 | 2 | 3, string> = {
   1: 'Posteingang',
@@ -132,16 +134,26 @@ const TIER_NAMES: Record<1 | 2 | 3, string> = {
   3: 'Team',
 }
 
+export type Inbox = 'team' | 'private'
+
+/** `?inbox=private` meint den privaten Posteingang der angemeldeten Person. */
+export function inboxFrom(req: VercelRequest): Inbox {
+  return req.query?.inbox === 'private' ? 'private' : 'team'
+}
+
 /**
  * Wohin das Postfach gehört.
  *
  * Ein Werkbank-Token bindet es an den Betrieb (`t:{id}`), damit das Büro
  * denselben Posteingang sieht. Die Stufe aus dem Token deckelt die Anzahl.
+ * Daneben hat jede Büro-Person ihren privaten Posteingang (`t:{id}.{uid}`)
+ * mit einem Postfach, solange Post gebucht ist.
  * Ohne Claim bleibt die Firebase-UID — die bestehenden Konten bleiben einzeln.
  */
 export function resolveSubject(
   uid: string,
   payload: jose.JWTPayload,
+  inbox: Inbox = 'team',
 ):
   | { ok: true; subject: string; limit: number | null; tierName: string | null }
   | { ok: false; status: number; body: Record<string, string> } {
@@ -168,6 +180,10 @@ export function resolveSubject(
       status: 403,
       body: { error: 'not_booked', hint: 'Werkbank Post ist für diesen Betrieb nicht gebucht.' },
     }
+  }
+  if (inbox === 'private') {
+    if (!PERSON_ID.test(uid)) return { ok: false, status: 403, body: { error: 'forbidden' } }
+    return { ok: true, subject: `t:${tenant}.${uid}`, limit: 1, tierName: null }
   }
   return {
     ok: true,
@@ -220,7 +236,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const auth = await requireFirebaseAuth(req)
   if (auth.ok === false) return res.status(auth.status).json(auth.body)
 
-  const scope = resolveSubject(auth.uid, auth.payload)
+  const scope = resolveSubject(auth.uid, auth.payload, inboxFrom(req))
   if (scope.ok === false) return res.status(scope.status).json(scope.body)
 
   const config = proxyConfig()
@@ -247,7 +263,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (current >= scope.limit) {
         return res.status(403).json({
           error: 'mailbox_limit',
-          hint: `Die Stufe ${scope.tierName} umfasst ${scope.limit} Postfächer. Für mehr braucht der Betrieb die nächste Stufe.`,
+          hint: scope.tierName === null
+            ? 'Der private Posteingang hat Platz für ein Postfach. Weitere gehören in den Posteingang des Betriebs.'
+            : `Die Stufe ${scope.tierName} umfasst ${scope.limit} Postfächer. Für mehr braucht der Betrieb die nächste Stufe.`,
         })
       }
     }

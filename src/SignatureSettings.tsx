@@ -1,4 +1,5 @@
 import { tFormat, t } from './i18n'
+import { inboxOf } from './owner'
 import { translateText } from './languageSession'
 
 import { useEffect, useState } from 'react'
@@ -78,7 +79,7 @@ export default function SignatureSettings({ user, ownerId, onClose }: Props) {
     let active = true
     void (async () => {
       try {
-        const list = await listMailboxes(await user.getIdToken())
+        const list = await listMailboxes(await user.getIdToken(), false, inboxOf(ownerId))
         if (active) setMailboxes(list)
       } catch (e) {
         if (active) setError(e instanceof Error ? e.message : 'Postfächer nicht abrufbar')
@@ -89,7 +90,7 @@ export default function SignatureSettings({ user, ownerId, onClose }: Props) {
     return () => {
       active = false
     }
-  }, [user])
+  }, [ownerId, user])
 
   async function save(mailboxId: string, signature: Signature) {
     setError(null)

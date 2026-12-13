@@ -469,25 +469,33 @@ async function stopImport(uid, folder = "inbox") {
  */
 async function continueImports({ budgetMs = BACKGROUND_SLICE_MS } = {}) {
   const db = admin.database();
-  const tenantKeysUrl = new URL(db.ref("tenants").toString());
-  tenantKeysUrl.pathname += ".json";
-  // Der Fünf-Minuten-Lauf braucht nur IDs. Ein SDK-get lädt auch alle Mails und Anhänge.
-  tenantKeysUrl.searchParams.set("shallow", "true");
   const { access_token: accessToken } = await admin.credential.applicationDefault().getAccessToken();
-  const [directory, tenants] = await Promise.all([
-    db.ref(USER_DIRECTORY_PATH).get(),
-    fetch(tenantKeysUrl, {
+  // Der Fünf-Minuten-Lauf braucht nur IDs. Ein SDK-get lädt auch alle Mails und Anhänge.
+  async function shallowKeys(path) {
+    const url = new URL(db.ref(path).toString());
+    url.pathname += ".json";
+    url.searchParams.set("shallow", "true");
+    const response = await fetch(url, {
       headers: { Authorization: `Bearer ${accessToken}` },
       signal: AbortSignal.timeout(10_000),
-    }),
-  ]);
-  if (!tenants.ok) {
-    await tenants.body?.cancel();
-    throw new Error(`Mandanten konnten nicht aufgelistet werden (HTTP ${tenants.status}).`);
+    });
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`Mandanten konnten nicht aufgelistet werden (HTTP ${response.status}).`);
+    }
+    return Object.keys((await response.json()) ?? {});
   }
+  const [directory, tenants, privateTenants] = await Promise.all([
+    db.ref(USER_DIRECTORY_PATH).get(),
+    shallowKeys("tenants"),
+    shallowKeys("privateInboxes"),
+  ]);
+  const people = await Promise.all(privateTenants.map(async (tenant) =>
+    (await shallowKeys(`privateInboxes/${tenant}`)).map((uid) => `t:${tenant}.${uid}`)));
   const uids = [
     ...Object.keys(directory.val() ?? {}),
-    ...Object.keys((await tenants.json()) ?? {}).map((id) => `t:${id}`),
+    ...tenants.map((id) => `t:${id}`),
+    ...people.flat(),
   ];
   const deadline = Date.now() + budgetMs;
   const worked = [];

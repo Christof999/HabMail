@@ -40,6 +40,26 @@ export function dataOwnerId(uid: string, claims: Claims | null | undefined): str
   return tenant === '' ? uid : `t:${tenant}`
 }
 
+/** Der Betriebs-Posteingang oder der private einer Person. */
+export type Inbox = 'team' | 'private'
+
+/** Firebase-UIDs; der Punkt trennt im Besitzer Betrieb und Person. */
+const PERSON_ID = /^[A-Za-z0-9_-]{1,90}$/
+
+/**
+ * Der private Posteingang: `t:{betrieb}.{uid}`. Jeder Büro-Sitz bekommt einen,
+ * solange Post gebucht ist; sehen kann ihn nur die Person selbst.
+ */
+export function privateOwnerId(uid: string, claims: Claims | null | undefined): string | null {
+  const tenant = tenantIdOf(claims)
+  if (tenant === '' || !canManageMailboxes(claims) || !PERSON_ID.test(uid)) return null
+  return `t:${tenant}.${uid}`
+}
+
+export function inboxOf(ownerId: string): Inbox {
+  return ownerId.startsWith('t:') && ownerId.includes('.') ? 'private' : 'team'
+}
+
 /**
  * Postfächer anlegen darf das Büro eines Betriebs, der Post gebucht hat.
  * Alte HabMail-Konten ohne Werkbank-Claim bleiben wie bisher berechtigt.

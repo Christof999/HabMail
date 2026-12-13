@@ -7661,5 +7661,9 @@
   "Über Nacht kam eine neue Unterhaltung.": "One new conversation came in overnight.",
   "Heute kam bisher eine neue Unterhaltung.": "One new conversation has come in today so far.",
   "Über Nacht kamen {0} neue Unterhaltungen.": "{0} new conversations came in overnight.",
-  "Heute kamen bisher {0} neue Unterhaltungen.": "{0} new conversations have come in today so far."
+  "Heute kamen bisher {0} neue Unterhaltungen.": "{0} new conversations have come in today so far.",
+  "Mein privates Postfach": "My private mailbox",
+  "Diesen Posteingang sehen nur Sie, nicht Ihre Kollegen. Hier ist Platz für ein Postfach, etwa Ihre persönliche Adresse. Es empfängt und versendet. Zugangsdaten liegen verschlüsselt im Email-Proxy.": "Only you can see this inbox, your colleagues cannot. It holds one mailbox, for example your personal address. It receives and sends. Login details are stored encrypted in the email proxy.",
+  "Ihr privater Posteingang. Nur Sie sehen ihn.": "Your private inbox. Only you can see it.",
+  "Privat": "Private"
 }

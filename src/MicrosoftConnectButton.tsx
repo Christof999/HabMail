@@ -3,8 +3,9 @@ import { apiUrl } from './backend'
 import { t } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { User } from 'firebase/auth'
+import type { Inbox } from './owner'
 
-export default function MicrosoftConnectButton({ user, onConnected }: { user: User; onConnected: () => void }) {
+export default function MicrosoftConnectButton({ user, inbox, onConnected }: { user: User; inbox: Inbox; onConnected: () => void }) {
   const popup = useRef<Window | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -13,7 +14,7 @@ export default function MicrosoftConnectButton({ user, onConnected }: { user: Us
     const begin = async (browserNonce: string) => {
       try {
         const token = await user.getIdToken()
-        const response = await fetch(apiUrl('/api/microsoft'), { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ browserNonce }) })
+        const response = await fetch(apiUrl(inbox === 'private' ? '/api/microsoft?inbox=private' : '/api/microsoft'), { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ browserNonce }) })
         const result = await response.json() as { url?: string; error?: string }
         if (!response.ok || !result.url) throw new Error(result.error || 'Die Microsoft-Anmeldung konnte nicht gestartet werden.')
         const url = new URL(result.url)
@@ -34,7 +35,7 @@ export default function MicrosoftConnectButton({ user, onConnected }: { user: Us
     const timer = window.setInterval(() => { if (popup.current?.closed) { popup.current = null; setBusy(false) } }, 1000)
     window.addEventListener('message', receive)
     return () => { clearInterval(timer); window.removeEventListener('message', receive) }
-  }, [onConnected, user])
+  }, [inbox, onConnected, user])
   const connect = () => {
     started.current = false
     setBusy(true); setMessage('')

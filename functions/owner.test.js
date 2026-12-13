@@ -37,10 +37,20 @@ test("Büro eines Betriebs teilt sich den Posteingang", async () => {
   assert.equal(userRootPath(owner), "tenants/lauffer");
 });
 
+test("jede Büro-Person hat zusätzlich ihren privaten Posteingang", async () => {
+  const f = fixture({ uid: "abc", t: "lauffer", r: "office", m: { p: 1 } });
+  const owner = await f.ownerFromAuth({ ...f.request, data: { inbox: "private" } });
+  assert.equal(owner, "t:lauffer.abc");
+  assert.equal(userRootPath(owner), "privateInboxes/lauffer/abc");
+  const legacy = fixture();
+  assert.equal(await legacy.ownerFromAuth({ ...legacy.request, data: { inbox: "private" } }), "abc");
+});
+
 test("Baustelle, ungültige Betriebe und ungebuchtes Post bleiben draußen", async () => {
   for (const claims of [{ t: "lauffer", r: "field", m: { p: 2 } }, { t: "lauffer", r: "owner", m: {} }, { t: "../fremd", r: "owner", m: { p: 2 } }]) {
     const f = fixture({ uid: "abc", ...claims });
     await assert.rejects(f.ownerFromAuth(f.request), { code: "permission-denied" });
+    await assert.rejects(f.ownerFromAuth({ ...f.request, data: { inbox: "private" } }), { code: "permission-denied" });
   }
 });
 

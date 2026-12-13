@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import * as jose from 'jose'
-import { proxyConfig, requireFirebaseAuth, resolveSubject } from './mailboxes.js'
+import { inboxFrom, proxyConfig, requireFirebaseAuth, resolveSubject } from './mailboxes.js'
 import { getAuth } from 'firebase-admin/auth'
 import { createOAuthStart, consumeOAuthStart, oauthBrowserNonce, oauthPopupPage, oauthAppOrigin } from './_oauthStart.js'
 
@@ -61,12 +61,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'POST') {
     const auth = await requireFirebaseAuth(req)
     if (auth.ok === false) return res.status(auth.status).json(auth.body)
-    const scope = resolveSubject(auth.uid, auth.payload)
+    const inbox = inboxFrom(req)
+    const scope = resolveSubject(auth.uid, auth.payload, inbox)
     if (scope.ok === false) return res.status(scope.status).json(scope.body)
     const browserNonce = req.body?.browserNonce
     if (typeof browserNonce !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(browserNonce)) return res.status(400).json({ error: 'Bitte die Anmeldung im geöffneten Fenster beginnen.' })
     const state = randomBytes(32).toString('base64url'), nonce = randomBytes(32).toString('base64url'), verifier = randomBytes(32).toString('base64url')
-    const flow = await new jose.EncryptJWT({ uid: auth.uid, subject: scope.subject, limit: scope.limit, state, nonce, verifier, browserNonce, appOrigin }).setProtectedHeader({ alg: 'dir', enc: 'A256GCM' }).setIssuedAt().setExpirationTime('10m').encrypt(config.cookieKey)
+    const flow = await new jose.EncryptJWT({ uid: auth.uid, subject: scope.subject, inbox, limit: scope.limit, state, nonce, verifier, browserNonce, appOrigin }).setProtectedHeader({ alg: 'dir', enc: 'A256GCM' }).setIssuedAt().setExpirationTime('10m').encrypt(config.cookieKey)
     const url = new URL('https://login.microsoftonline.com/common/oauth2/v2.0/authorize')
     url.search = new URLSearchParams({ client_id: config.clientId, redirect_uri: config.redirectUri, response_type: 'code', response_mode: 'query', scope: `${SCOPES} ${GRAPH_SEND}`, state, nonce, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', prompt: 'select_account' }).toString()
     const ticket = await createOAuthStart('post', flow, url.href, browserNonce)
@@ -86,7 +87,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.query.error) throw new Error('Die Microsoft-Anmeldung wurde abgebrochen oder nicht freigegeben.')
     if (typeof flow.uid !== 'string') throw new Error('Die Anmeldung ist abgelaufen.')
     const user = await getAuth().getUser(flow.uid)
-    const currentScope = resolveSubject(user.uid, user.customClaims ?? {})
+    const currentScope = resolveSubject(user.uid, user.customClaims ?? {}, flow.inbox === 'private' ? 'private' : 'team')
     if (user.disabled || user.customClaims?.ro === true || currentScope.ok === false || currentScope.subject !== flow.subject) throw new Error('Die Postfachberechtigung ist nicht mehr gültig.')
     if (typeof req.query.code !== 'string') throw new Error('Die Bestätigung von Microsoft fehlt.')
     const tokenResponse = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {

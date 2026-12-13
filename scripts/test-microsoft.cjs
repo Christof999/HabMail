@@ -15,7 +15,7 @@ function load() {
   sandbox.require = id => {
     if (id === './_oauthStart.js') return sandbox.requireOAuth;
     if (id === 'firebase-admin/auth') return {getAuth:()=>({getUser:async()=>({uid:'office',customClaims:{},disabled:false})})};
-    if (id === './mailboxes.js') return { requireFirebaseAuth: async () => ({ ok: true, uid: 'office', payload: {} }), resolveSubject: () => ({ ok: true, subject: 't:firma', limit: 2 }), proxyConfig: () => ({ url: 'https://proxy.example.invalid', apiKey: 'test-proxy-key' }) };
+    if (id === './mailboxes.js') return { inboxFrom: () => 'team', requireFirebaseAuth: async () => ({ ok: true, uid: 'office', payload: {} }), resolveSubject: () => ({ ok: true, subject: 't:firma', limit: 2 }), proxyConfig: () => ({ url: 'https://proxy.example.invalid', apiKey: 'test-proxy-key' }) };
     if (id === 'jose') return { ...jose, createRemoteJWKSet: () => ({}), jwtVerify: async (_token, _keys, options) => {
       assert.equal(options.audience, 'test-client');
       assert.equal(options.issuer, 'https://login.microsoftonline.com/12345678-1234-1234-1234-123456789abc/v2.0');

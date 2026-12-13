@@ -101,6 +101,7 @@ test("jeder Werkbank-Betrieb übergibt mit eigenem Schlüssel, ohne Eintrag je B
   assert.equal(shouldForward("t:andere", rechnung), true);
   assert.equal(shouldForward("einzelkonto", rechnung), false);
   assert.equal(shouldForward("t:Ungültig!", rechnung), false);
+  assert.equal(shouldForward("t:firma.anna", rechnung), false, "der private Posteingang bleibt privat");
 
   // Derselbe Wert steht im Werkbank-Test zu `incomingMailTenant` — beide Seiten müssen ihn gleich ableiten.
   assert.equal(tenantToken("geheim", "firma"), "beGa36-RsXCiXhZNDI6dQw53Cplq-4sOz1vIWFsaYhc");

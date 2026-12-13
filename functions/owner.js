@@ -11,6 +11,8 @@ const { HttpsError } = require("firebase-functions/v2/https");
 const { getAuth } = require("firebase-admin/auth");
 
 const TENANT_ID = /^[a-z][a-z0-9-]{2,31}$/;
+/** Firebase-UIDs; der Punkt trennt im Besitzer Betrieb und Person. */
+const PERSON_ID = /^[A-Za-z0-9_-]{1,90}$/;
 
 async function authenticatedUser(request) {
   const authorization = request?.rawRequest?.headers?.authorization;
@@ -39,7 +41,10 @@ async function ownerFromAuth(request) {
       "Werkbank Post ist für diesen Betrieb nicht gebucht.",
     );
   }
-  return `t:${tenant}`;
+  // Der private Posteingang gehört immer der aufrufenden Person selbst.
+  if (request.data?.inbox !== "private") return `t:${tenant}`;
+  if (!PERSON_ID.test(uid)) throw new HttpsError("permission-denied", "Ungültige Benutzerkennung.");
+  return `t:${tenant}.${uid}`;
 }
 
 module.exports = { ownerFromAuth, authenticatedUser };

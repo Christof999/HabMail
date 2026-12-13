@@ -42,15 +42,20 @@ test("der Nachlauf liest nur Mandanten-IDs und prüft Posteingang und Gesendet",
       };
     },
     fetch: async (url, options) => {
-      assert.equal(url.href, "https://post.example.invalid/tenants.json?shallow=true");
       assert.equal(options.headers.Authorization, "Bearer test");
-      return Response.json({ betrieb: true });
+      const listing = {
+        "https://post.example.invalid/tenants.json?shallow=true": { betrieb: true },
+        "https://post.example.invalid/privateInboxes.json?shallow=true": { betrieb: true },
+        "https://post.example.invalid/privateInboxes/betrieb.json?shallow=true": { anna: true },
+      }[url.href];
+      assert.ok(listing, url.href);
+      return Response.json(listing);
     },
   });
 
   await module.exports.continueImports();
   const paths = require("./paths");
-  assert.deepEqual(reads, ["userDirectory", ...["user", "t:betrieb"].flatMap((owner) => [
+  assert.deepEqual(reads, ["userDirectory", ...["user", "t:betrieb", "t:betrieb.anna"].flatMap((owner) => [
     paths.userImportStatusPath(owner), paths.userSentImportStatusPath(owner),
   ])]);
 });

@@ -1,4 +1,5 @@
 import { tFormat, t } from './i18n'
+import { inboxOf } from './owner'
 import { translateText } from './languageSession'
 
 import type { User } from 'firebase/auth'
@@ -194,7 +195,7 @@ export function SendMailModal({ compose, user, ownerId, rows, onClose, onSent, i
     let active = true
     void (async () => {
       try {
-        const list = await listMailboxes(await user.getIdToken())
+        const list = await listMailboxes(await user.getIdToken(), false, inboxOf(ownerId))
         if (!active) return
         setMailboxes(list)
         // Ohne Postfach an der Mail (Altbestand oder neue Mail) das erste
@@ -223,7 +224,7 @@ export function SendMailModal({ compose, user, ownerId, rows, onClose, onSent, i
     return () => {
       active = false
     }
-  }, [compose, user])
+  }, [compose, ownerId, user])
 
   /**
    * Die Signatur des gewählten Postfachs im Text halten.
@@ -380,7 +381,7 @@ export function SendMailModal({ compose, user, ownerId, rows, onClose, onSent, i
               },
             }),
         context,
-      })
+      }, inboxOf(ownerId))
       // Gleich in „Gesendet" zeigen, nicht erst nach dem nächsten Abruf.
       await recordSentMail(ownerId, {
         messageId: result.messageId,

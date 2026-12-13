@@ -18,8 +18,12 @@
  * liegen unter `tenants/{betrieb}`.
  */
 export function userRootPath(uid: string): string {
-  if (uid.startsWith('t:')) return `tenants/${uid.slice(2)}`
-  return `users/${uid}`
+  if (!uid.startsWith('t:')) return `users/${uid}`
+  // `t:{betrieb}.{uid}` ist der private Posteingang einer Person — außerhalb
+  // von `tenants/`, weil dort das ganze Büro lesen darf.
+  const id = uid.slice(2)
+  const dot = id.indexOf('.')
+  return dot === -1 ? `tenants/${id}` : `privateInboxes/${id.slice(0, dot)}/${id.slice(dot + 1)}`
 }
 
 export function userEmailsPath(uid: string): string {

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { runInNewContext } = require('node:vm');
 const ts = require('typescript');
+const { withPrivateInboxes } = require('./scripts/private-inbox-rules.cjs');
 const load = (name, require, fetch, env = {}) => {
   const module = { exports: {} };
   runInNewContext(ts.transpileModule(readFileSync(`${__dirname}/server/${name}.ts`, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, {
@@ -37,6 +38,38 @@ test('Post braucht eine gueltige Betriebsrolle und ein gebuchtes Modul', () => {
   for (const claims of [{ t: '../fremd' }, { t: 'firma', r: 'field', m: { p: 3 } }, { t: 'firma', r: 'owner', m: {} }]) assert.equal(mailbox.resolveSubject('u1', claims).ok, false);
   assert.equal(mailbox.resolveSubject('u1', { t: 'firma', r: 'owner', m: { p: 2 } }).subject, 't:firma');
   assert.equal(mailbox.resolveSubject('u1', {}).subject, 'u1');
+});
+test('jede Buero-Person hat einen privaten Posteingang mit einem Postfach', () => {
+  const { mailbox } = fixture({});
+  const office = { t: 'firma', r: 'office', m: { p: 1 } };
+  assert.deepEqual(JSON.parse(JSON.stringify(mailbox.resolveSubject('u1', office, 'private'))), { ok: true, subject: 't:firma.u1', limit: 1, tierName: null });
+  for (const claims of [{ t: 'firma', r: 'field', m: { p: 3 } }, { t: 'firma', r: 'owner', m: {} }]) assert.equal(mailbox.resolveSubject('u1', claims, 'private').ok, false);
+  assert.equal(mailbox.resolveSubject('u.1', office, 'private').ok, false);
+  assert.equal(mailbox.inboxFrom({ query: { inbox: 'private' } }), 'private');
+  assert.equal(mailbox.inboxFrom({ query: { inbox: 't:fremd' } }), 'team');
+});
+test('Versand aus dem privaten Posteingang handelt nur fuer die angemeldete Person', async () => {
+  const { mailbox, fetch, calls } = fixture({ t: 'firma', r: 'office', m: { p: 2 } });
+  const handler = load('send-mail', name => name === './mailboxes.js' ? mailbox : require(name), fetch).default;
+  const response = { setHeader() {}, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
+  await handler({ ...req(), query: { inbox: 'private' }, body: { to: 'customer@example.test', subject: 'Test', text: 'Test', mailboxId: 'privat', onBehalfOf: 't:firma.u2' } }, response);
+  assert.equal(response.code, 200);
+  assert.equal(calls.find(call => call.url.endsWith('/api/send')).body.onBehalfOf, 't:firma.u1');
+});
+test('privaten Posteingang liest und schreibt nur die Person selbst', () => {
+  const rules = JSON.parse(readFileSync(`${__dirname}/database.rules.json`, 'utf8'));
+  assert.deepEqual(rules, withPrivateInboxes(rules), 'node scripts/private-inbox-rules.cjs ausfuehren');
+  let count = 0;
+  (function walk(node) { for (const [key, rule] of Object.entries(node)) {
+    if (key !== '.read' && key !== '.write') { if (rule && typeof rule === 'object' && !Array.isArray(rule)) walk(rule); continue; }
+    count++;
+    const allowed = uid => [false, true].some(exists => runInNewContext(rule, {
+      $tenantId: 'firma', $uid: 'anna', auth: { uid, token: { t: 'firma', r: 'office', m: { p: 1 } } }, data: { exists: () => false }, newData: { exists: () => exists },
+    }));
+    assert.equal(allowed('anna'), true, rule);
+    assert.equal(allowed('kollege'), false, rule);
+  } })(rules.rules.privateInboxes);
+  assert.ok(count > 10);
 });
 test('Versand uebergibt ausschliesslich den geprueften Betrieb an den Proxy', async () => {
   const { mailbox, fetch, calls } = fixture({ t: 'firma', r: 'office', m: { p: 2 } });
